@@ -41,18 +41,51 @@ export function personNames(db: DatabaseSync): string[] {
 const LATEST_FIRST = `(COALESCE(m.meeting_date, m.filename_date) IS NULL) DESC,
   COALESCE(m.meeting_date, m.filename_date) DESC, m.file_name DESC, o.line DESC`;
 
+/**
+ * Reads the selected items with their owners and latest source. Owners and
+ * sources are fetched for all selected items at once (two queries in total,
+ * not two per item), which keeps `list` fast on large stores (NFR-11).
+ */
 function readItems(db: DatabaseSync, where: string, params: (string | number | null)[]): StoredItem[] {
   const items = db.prepare(`SELECT * FROM action_items i WHERE ${where} ORDER BY id`).all(...params) as Row[];
-  const owners = db.prepare(`
-    SELECT o.raw_name, o.resolution, o.candidates, p.full_name
-    FROM item_owners o LEFT JOIN people p ON p.id = o.person_id
-    WHERE o.item_id = ? AND o.role = 'owner' ORDER BY o.position`);
-  const source = db.prepare(`
-    SELECT m.file_name, o.line FROM occurrences o JOIN meetings m ON m.id = o.meeting_id
-    WHERE o.item_id = ? ORDER BY o.present DESC, ${LATEST_FIRST} LIMIT 1`);
+  if (items.length === 0) return [];
+  const selected = `(SELECT i.id FROM action_items i WHERE ${where})`;
+
+  const ownersByItem = new Map<number, StoredOwner[]>();
+  const ownerRows = db
+    .prepare(`
+      SELECT o.item_id, o.raw_name, o.resolution, o.candidates, p.full_name
+      FROM item_owners o LEFT JOIN people p ON p.id = o.person_id
+      WHERE o.role = 'owner' AND o.item_id IN ${selected}
+      ORDER BY o.item_id, o.position`)
+    .all(...params) as Row[];
+  for (const o of ownerRows) {
+    const id = o['item_id'] as number;
+    const list = ownersByItem.get(id) ?? [];
+    list.push({
+      rawName: o['raw_name'] as string,
+      fullName: o['full_name'] as string | null,
+      resolution: o['resolution'] as StoredOwner['resolution'],
+      candidates: o['candidates'] === null ? null : (JSON.parse(o['candidates'] as string) as string[]),
+    });
+    ownersByItem.set(id, list);
+  }
+
+  // The occurrence with the latest sort date per item, present ones preferred.
+  const sourceByItem = new Map<number, string>();
+  const sourceRows = db
+    .prepare(`
+      SELECT item_id, file_name, line FROM (
+        SELECT o.item_id, m.file_name, o.line,
+               ROW_NUMBER() OVER (PARTITION BY o.item_id ORDER BY o.present DESC, ${LATEST_FIRST}) AS rank
+        FROM occurrences o JOIN meetings m ON m.id = o.meeting_id
+        WHERE o.item_id IN ${selected})
+      WHERE rank = 1`)
+    .all(...params) as { item_id: number; file_name: string; line: number }[];
+  for (const s of sourceRows) sourceByItem.set(s.item_id, `${s.file_name}:${s.line}`);
+
   return items.map((i) => {
     const id = i['id'] as number;
-    const src = source.get(id) as { file_name: string; line: number } | undefined;
     return {
       id,
       task: i['task'] as string,
@@ -64,13 +97,8 @@ function readItems(db: DatabaseSync, where: string, params: (string | number | n
       dueStatus: i['due_status'] as StoredItem['dueStatus'],
       dueDate: i['due_date'] as string | null,
       dueRaw: i['due_raw'] as string | null,
-      owners: (owners.all(id) as Row[]).map((o) => ({
-        rawName: o['raw_name'] as string,
-        fullName: o['full_name'] as string | null,
-        resolution: o['resolution'] as StoredOwner['resolution'],
-        candidates: o['candidates'] === null ? null : (JSON.parse(o['candidates'] as string) as string[]),
-      })),
-      source: src ? `${src.file_name}:${src.line}` : '',
+      owners: ownersByItem.get(id) ?? [],
+      source: sourceByItem.get(id) ?? '',
     };
   });
 }
