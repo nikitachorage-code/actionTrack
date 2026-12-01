@@ -12,7 +12,7 @@
 
 Nothing else is in scope (requirements §2.2): no `undo`/`edit`/`delete`/`reopen`, no recursion, no non-Markdown input, no calendar, no fuzzy matching.
 
-**Status:** specs approved 2026-12-01. Implementation plan approved 2026-12-01: `docs/implementation-plan.md` (milestones M1–M9, one at a time, each started on the user's go-ahead). Implementation has not started yet.
+**Status:** specs approved 2026-12-01. All milestones of `docs/implementation-plan.md` (M1–M9) are implemented: the four commands work end to end, Gmail drafts go through `followup/gateway.ts`, and every acceptance criterion has a test. Further changes start from the specs and need the user's go-ahead. User-facing docs: `README.md`.
 
 ## Source of truth
 `specs/` is normative. If code and specs disagree, the specs win: raise the conflict, don't silently diverge. Read the relevant spec before every task; this file only summarises.

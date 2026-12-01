@@ -71,6 +71,7 @@ describe('version', () => {
 
 describe('usage errors (E_USAGE, exit 1)', () => {
   it.each([
+    // AC-LST-13: `list --bogus` is a usage error, exit 1
     [['list', '--bogus'], "actiontrack: unknown option '--bogus'\n  hint: run \"actiontrack list --help\" for usage\n"],
     [['bogus'], "actiontrack: unknown command 'bogus'\n  hint: run \"actiontrack --help\" for usage\n"],
     [['--bogus'], "actiontrack: unknown option '--bogus'\n  hint: run \"actiontrack --help\" for usage\n"],
