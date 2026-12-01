@@ -1,8 +1,8 @@
 // Everything a command needs from the outside world, injected so tests can
 // replace it (NFR-01, NFR-13). This is the only module that reads the clock or
 // the process environment; bin.ts passes realDeps() to run().
-import { GmailError } from './errors.js';
-import type { DraftGatewayFactory } from './followup/gateway.js';
+import { loadGmailConfig } from './config.js';
+import { McpDraftGateway, type DraftGatewayFactory } from './followup/gateway.js';
 
 export interface TextSink {
   write(text: string): void;
@@ -29,6 +29,15 @@ export function localCalendarDate(date: Date): string {
   return `${y}-${m}-${d}`;
 }
 
+/**
+ * The real gateway factory: validates gmail-mcp.json (E_GMAIL_CONFIG) and
+ * builds an McpDraftGateway. The server's stderr is shown only with
+ * ACTIONTRACK_DEBUG=1.
+ */
+export function mcpGatewayFactory(env: Deps['env'], debugOut: (text: string) => void): DraftGatewayFactory {
+  return (home) => new McpDraftGateway(loadGmailConfig(home), { debug: env['ACTIONTRACK_DEBUG'] === '1', debugOut });
+}
+
 export function realDeps(): Deps {
   return {
     env: process.env,
@@ -36,14 +45,6 @@ export function realDeps(): Deps {
     now: () => new Date().toISOString(),
     stdout: { write: (text) => void process.stdout.write(text) },
     stderr: { write: (text) => void process.stderr.write(text) },
-    // Replaced by the Gmail MCP gateway in milestone M8.
-    createDraftGateway: () => {
-      throw new GmailError(
-        'E_GMAIL_CONFIG',
-        'Gmail drafts are not available in this build yet (the Gmail MCP gateway is still to be added)',
-        'definite',
-        'use --dry-run to preview the draft',
-      );
-    },
+    createDraftGateway: mcpGatewayFactory(process.env, (text) => void process.stderr.write(text)),
   };
 }

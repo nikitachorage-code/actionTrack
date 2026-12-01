@@ -229,11 +229,16 @@ describe('failures (F-9, gmail-integration §8)', () => {
     expect(rowCounts(home)).toEqual(counts);
   });
 
-  it('the shipped build refuses to create drafts until the Gmail gateway exists (E_GMAIL_CONFIG, exit 1)', async () => {
+  it('the real factory without a gmail-mcp.json → E_GMAIL_CONFIG, exit 1, nothing written', async () => {
     const { home } = await setup();
     const r = await runIn(home, ['followup', 'Priya Nair'], undefined, realDeps().createDraftGateway);
-    expect(r.code).toBe(1);
-    expect(r.stderr).toMatch(/^actiontrack: Gmail drafts are not available in this build yet/);
+    expect(r).toEqual({
+      code: 1,
+      stdout: '',
+      stderr:
+        `actiontrack: gmail-mcp.json not found at ${join(home, 'gmail-mcp.json')} (E_GMAIL_CONFIG)\n` +
+        `  hint: fix ${join(home, 'gmail-mcp.json')}; see "Gmail setup" in the README. No draft was created\n`,
+    });
     expect(ledger(home)).toEqual([]);
   });
 

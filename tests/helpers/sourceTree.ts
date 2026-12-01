@@ -95,7 +95,7 @@ const inCommands = (id: string) => id.startsWith('commands/');
 function allowedLocal(id: string, target: string): boolean {
   if (PURE_MODULES.has(id)) return PURE_MODULES.has(target);
   if (inDb(id)) return inDb(target) || target === 'errors';
-  if (id === 'followup/gateway') return target === 'errors';
+  if (id === 'followup/gateway') return target === 'errors' || target === 'config'; // never db/, commands or console
   if (id === 'ingest/scan') return target === 'errors' || target === 'ingest/types';
   if (id === 'cli' || id === 'bin') {
     return (

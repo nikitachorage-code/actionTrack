@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { z } from 'zod';
-import { UserError } from './errors.js';
+import { GmailError, UserError } from './errors.js';
 
 /** `ACTIONTRACK_HOME`, else `~/.actiontrack` (architecture §7). */
 export function resolveHome(env: Readonly<Record<string, string | undefined>>): string {
@@ -89,4 +89,117 @@ export function loadPeople(home: string): PeopleConfig | null {
     }
   }
   return { path, people };
+}
+
+// ---------------------------------------------------------------------------
+// gmail-mcp.json (gmail-integration §4)
+
+export function gmailConfigPath(home: string): string {
+  return join(home, 'gmail-mcp.json');
+}
+
+export interface GmailConfig {
+  readonly path: string;
+  readonly command: string;
+  readonly args: readonly string[];
+  /** Passed to the server process; never printed (NFR-09). */
+  readonly env: Readonly<Record<string, string>>;
+  readonly draftTool: {
+    readonly name: string;
+    readonly argumentMap: { readonly to: string; readonly subject: string; readonly body: string };
+    readonly staticArguments: Readonly<Record<string, unknown>>;
+    readonly draftId: { readonly structuredPath?: string; readonly textPattern?: string };
+  };
+  readonly timeouts: { readonly connectMs: number; readonly callMs: number };
+}
+
+/** S-2: words that make a tool name, parameter or static argument send-capable. */
+export const SEND_LIKE_TOOL = /send|forward|reply|schedule|deliver|dispatch/i;
+/** S-3, S-4: parameter and static-argument names that could make a draft tool send. */
+export const SEND_LIKE_PARAM = /send|schedule|deliver/i;
+
+const nonEmpty = z.string().trim().min(1);
+const gmailSchema = z
+  .object({
+    command: nonEmpty,
+    args: z.array(z.string()).default([]),
+    env: z.record(z.string(), z.string()).default({}),
+    draftTool: z
+      .object({
+        name: nonEmpty,
+        argumentMap: z.object({ to: nonEmpty, subject: nonEmpty, body: nonEmpty }).strict(),
+        staticArguments: z.record(z.string(), z.unknown()).default({}),
+        draftId: z.object({ structuredPath: nonEmpty.optional(), textPattern: nonEmpty.optional() }).strict().default({}),
+      })
+      .strict(),
+    timeouts: z
+      .object({ connectMs: z.number().int().positive().default(15_000), callMs: z.number().int().positive().default(30_000) })
+      .strict()
+      .default({ connectMs: 15_000, callMs: 30_000 }),
+  })
+  .strict();
+
+function isValidPattern(pattern: string): boolean {
+  try {
+    return new RegExp(pattern) instanceof RegExp;
+  } catch {
+    return false;
+  }
+}
+
+function gmailConfigError(path: string, detail: string, cause?: unknown): GmailError {
+  return new GmailError('E_GMAIL_CONFIG', `gmail-mcp.json ${detail} (E_GMAIL_CONFIG)`, 'definite', `fix ${path}; see "Gmail setup" in the README. No draft was created`, cause);
+}
+
+/**
+ * Loads and validates `gmail-mcp.json` (gmail-integration §4) before anything
+ * is launched: S-2 (draft tool name) and S-4 (static arguments) are checked
+ * here. Messages never include `env` values.
+ */
+export function loadGmailConfig(home: string): GmailConfig {
+  const path = gmailConfigPath(home);
+  let text: string;
+  try {
+    text = readFileSync(path, 'utf8');
+  } catch (err) {
+    const missing = typeof err === 'object' && err !== null && 'code' in err && err.code === 'ENOENT';
+    throw gmailConfigError(path, missing ? `not found at ${path}` : `cannot be read at ${path}`, err);
+  }
+  let data: unknown;
+  try {
+    data = JSON.parse(text.replace(/^﻿/, ''));
+  } catch (err) {
+    throw gmailConfigError(path, 'is not valid JSON', err);
+  }
+  const parsed = gmailSchema.safeParse(data);
+  if (!parsed.success) {
+    const issue = parsed.error.issues[0];
+    throw gmailConfigError(path, `is invalid: ${(issue?.path ?? []).join('.') || '(top level)'}: ${issue?.message ?? 'invalid'}`);
+  }
+  const c = parsed.data;
+
+  // S-2: the draft tool must look like a draft tool and nothing else.
+  if (!/draft/i.test(c.draftTool.name) || SEND_LIKE_TOOL.test(c.draftTool.name)) {
+    throw gmailConfigError(path, `names "${c.draftTool.name}" as the draft tool, but only a tool named for drafts, and not for sending, may be used`);
+  }
+  // S-4: no static argument may switch sending on.
+  const sendKey = Object.keys(c.draftTool.staticArguments).find((k) => SEND_LIKE_PARAM.test(k));
+  if (sendKey !== undefined) {
+    throw gmailConfigError(path, `sets the static argument "${sendKey}", which could make the tool send`);
+  }
+  if (c.draftTool.draftId.textPattern !== undefined && !isValidPattern(c.draftTool.draftId.textPattern)) {
+    throw gmailConfigError(path, 'has an invalid draftId.textPattern');
+  }
+
+  const draftId: { structuredPath?: string; textPattern?: string } = {};
+  if (c.draftTool.draftId.structuredPath !== undefined) draftId.structuredPath = c.draftTool.draftId.structuredPath;
+  if (c.draftTool.draftId.textPattern !== undefined) draftId.textPattern = c.draftTool.draftId.textPattern;
+  return {
+    path,
+    command: c.command,
+    args: c.args,
+    env: c.env,
+    draftTool: { name: c.draftTool.name, argumentMap: c.draftTool.argumentMap, staticArguments: c.draftTool.staticArguments, draftId },
+    timeouts: c.timeouts,
+  };
 }
