@@ -206,6 +206,13 @@ describe('ACTION: lines (X-3)', () => {
     expect(occurrences[0]?.rawText).toBe('ACTION: Karan to circulate the summary tomorrow');
   });
 
+  it('an ACTION: line inside a plain bullet is an occurrence (X-3)', () => {
+    const { occurrences } = parse('- ACTION: Karan to send the contract\n- plain bullet\n  ACTION: Ana to book the room\n');
+    expect(shape(occurrences)).toEqual(['1:action_line', '3:action_line']);
+    expect(occurrences.map((o) => o.rawText)).toEqual(['- ACTION: Karan to send the contract', '  ACTION: Ana to book the room']);
+    expect(texts(occurrences)).toEqual(['ACTION: Karan to send the contract', 'ACTION: Ana to book the room']);
+  });
+
   it('a task item whose text starts with ACTION: is one checkbox occurrence', () => {
     expect(shape(parse('- [ ] ACTION: Ana to fix it\n').occurrences)).toEqual(['1:checkbox']);
   });

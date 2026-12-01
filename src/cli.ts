@@ -7,6 +7,7 @@ import { ingestCommand } from './commands/ingest.js';
 import { listCommand } from './commands/list.js';
 import type { Deps } from './deps.js';
 import { AppError, UserError, type ExitCode } from './errors.js';
+import { renderIngestReport } from './render.js';
 
 /** Kept in sync with package.json "version" (checked by tests/unit/runtime.test.ts). */
 export const VERSION = '0.1.0';
@@ -81,7 +82,9 @@ function buildProgram(deps: Deps, usage: UsageContext): Command {
     .usage('<folder>')
     .argument('<folder>', 'path to a folder of meeting notes')
     .action(async (folder: string) => {
-      await ingestCommand({ folder }, deps);
+      const { stdout, stderr } = renderIngestReport(await ingestCommand({ folder }, deps));
+      deps.stdout.write(stdout);
+      if (stderr !== '') deps.stderr.write(stderr);
     });
 
   configure(program.command('list'))

@@ -251,7 +251,7 @@ The implementation phase will turn the full list of 96 items into `tests/expecte
 | AC-NFR-07 | P | import-boundary test | Pure modules import no `fs`, `node:sqlite` or MCP SDK; nothing outside `db/` contains SQL | NFR-14, architecture §2 |
 | AC-NFR-08 | P | `npm run build` and `npm run lint` | `tsc` succeeds with `strict: true`, ESM output, Node ≥ 24 engine; oxlint clean | C-01 |
 | AC-NFR-09 | S | run every command from inside the repo with `ACTIONTRACK_HOME` set to a temp dir | No file is created or changed inside the repo or `notes/`; `actiontrack.db` exists only in the temp home | C-04, C-05 |
-| AC-NFR-10 | P | stdout vs stderr in AC-ING-01 | Summary on stdout; warnings and skip notices on stderr | NFR-12 |
+| AC-NFR-10 | P | stdout vs stderr in AC-ING-01 | Summary, including the skipped/ignored file lines, on stdout; warnings on stderr | NFR-12 |
 
 ## 8. Business-rule checklist (Phase 2 brief)
 

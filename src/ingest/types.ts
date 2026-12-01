@@ -167,3 +167,47 @@ export type OccurrenceWarning =
   | { readonly code: 'W_DUE_WEEKDAY'; readonly dueRaw: string; readonly date: string }
   | { readonly code: 'W_DUE_YEAR_ROLLED'; readonly dueRaw: string; readonly date: string }
   | { readonly code: 'W_EMPTY_TASK' };
+
+// ---------------------------------------------------------------------------
+// Ingest report (milestone M4, functional-spec §1.10)
+
+export type ReportWarning =
+  | MeetingWarning
+  | OccurrenceWarning
+  | { readonly code: 'W_REOPEN_IGNORED'; readonly itemId: number };
+
+export interface LocatedWarning {
+  readonly file: string;
+  /** Null for meeting-level warnings. */
+  readonly line: number | null;
+  readonly warning: ReportWarning;
+}
+
+export interface IngestSummary {
+  readonly doneInNotes: number;
+  readonly ambiguous: number;
+  readonly unassigned: number;
+  readonly unknownDue: number;
+}
+
+export interface IngestReport {
+  /** Absolute path of the folder. */
+  readonly folder: string;
+  readonly files: {
+    readonly found: number;
+    readonly ingested: number;
+    readonly skipped: readonly { readonly name: string; readonly reason: SkipReason; readonly errorCode?: string }[];
+    readonly ignored: readonly { readonly name: string; readonly reason: IgnoreReason }[];
+  };
+  readonly actions: {
+    readonly found: number;
+    readonly newItems: number;
+    readonly updated: number;
+    readonly unchanged: number;
+    readonly repeatsMerged: number;
+  };
+  /** Over the new and updated items (M-7); null when there are none. */
+  readonly summary: IngestSummary | null;
+  /** In the order of functional-spec §1.9. */
+  readonly warnings: readonly LocatedWarning[];
+}

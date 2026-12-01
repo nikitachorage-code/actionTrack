@@ -1,0 +1,1842 @@
+[
+  {
+    "id": 1,
+    "owners": [
+      "Priya Nair"
+    ],
+    "collaborators": [],
+    "ownerStatus": "resolved",
+    "unassignedLabel": null,
+    "task": "send the revised quote to Acme",
+    "status": "done",
+    "doneSource": "note",
+    "doneAt": "2026-09-15",
+    "dueStatus": "resolved",
+    "dueDate": "2026-09-11",
+    "dueRaw": "by Friday",
+    "occurrences": [
+      "2026-09-01-quote-portal-kickoff.md:9",
+      "2026-09-08-quote-portal-weekly.md:9",
+      "2026-09-15-quote-portal-weekly.md:9"
+    ]
+  },
+  {
+    "id": 2,
+    "owners": [
+      "Rahul Mehta"
+    ],
+    "collaborators": [],
+    "ownerStatus": "resolved",
+    "unassignedLabel": null,
+    "task": "set up the staging environment",
+    "status": "done",
+    "doneSource": "note",
+    "doneAt": "2026-09-08",
+    "dueStatus": "resolved",
+    "dueDate": "2026-09-08",
+    "dueRaw": "by 2026-09-08",
+    "occurrences": [
+      "2026-09-01-quote-portal-kickoff.md:10",
+      "2026-09-08-quote-portal-weekly.md:12"
+    ]
+  },
+  {
+    "id": 3,
+    "owners": [
+      "Anita Desai"
+    ],
+    "collaborators": [],
+    "ownerStatus": "resolved",
+    "unassignedLabel": null,
+    "task": "share first wireframes",
+    "status": "open",
+    "doneSource": null,
+    "doneAt": null,
+    "dueStatus": "resolved",
+    "dueDate": "2026-09-03",
+    "dueRaw": "by Thursday",
+    "occurrences": [
+      "2026-09-01-quote-portal-kickoff.md:11"
+    ]
+  },
+  {
+    "id": 4,
+    "owners": [
+      "Sam Okafor"
+    ],
+    "collaborators": [],
+    "ownerStatus": "resolved",
+    "unassignedLabel": null,
+    "task": "confirm cloud budget with finance",
+    "status": "done",
+    "doneSource": "note",
+    "doneAt": "2026-09-22",
+    "dueStatus": "resolved",
+    "dueDate": "2026-09-18",
+    "dueRaw": "by Friday",
+    "occurrences": [
+      "2026-09-01-quote-portal-kickoff.md:12",
+      "2026-09-15-quote-portal-weekly.md:11",
+      "2026-09-22-quote-portal-weekly.md:10"
+    ]
+  },
+  {
+    "id": 5,
+    "owners": [
+      "Rahul Mehta"
+    ],
+    "collaborators": [],
+    "ownerStatus": "resolved",
+    "unassignedLabel": null,
+    "task": "open the repo access request",
+    "status": "open",
+    "doneSource": null,
+    "doneAt": null,
+    "dueStatus": "resolved",
+    "dueDate": "2026-09-03",
+    "dueRaw": "by tomorrow",
+    "occurrences": [
+      "2026-09-02-standup.md:9"
+    ]
+  },
+  {
+    "id": 6,
+    "owners": [
+      "Sam Okafor"
+    ],
+    "collaborators": [],
+    "ownerStatus": "resolved",
+    "unassignedLabel": null,
+    "task": "share the VPN guide",
+    "status": "open",
+    "doneSource": null,
+    "doneAt": null,
+    "dueStatus": "none",
+    "dueDate": null,
+    "dueRaw": null,
+    "occurrences": [
+      "2026-09-02-standup.md:10"
+    ]
+  },
+  {
+    "id": 7,
+    "owners": [
+      "Karan Joshi"
+    ],
+    "collaborators": [],
+    "ownerStatus": "resolved",
+    "unassignedLabel": null,
+    "task": "export last quarter invoices",
+    "status": "done",
+    "doneSource": "note",
+    "doneAt": "2026-09-17",
+    "dueStatus": "resolved",
+    "dueDate": "2026-09-10",
+    "dueRaw": "by 10 Sep",
+    "occurrences": [
+      "2026-09-03-billing-migration-sync.md:9",
+      "2026-09-17-billing-migration-sync.md:11"
+    ]
+  },
+  {
+    "id": 8,
+    "owners": [
+      "Rahul Verma"
+    ],
+    "collaborators": [],
+    "ownerStatus": "resolved",
+    "unassignedLabel": null,
+    "task": "review the schema mapping doc",
+    "status": "open",
+    "doneSource": null,
+    "doneAt": null,
+    "dueStatus": "resolved",
+    "dueDate": "2026-09-07",
+    "dueRaw": "by Monday",
+    "occurrences": [
+      "2026-09-03-billing-migration-sync.md:10",
+      "2026-09-17-billing-migration-sync.md:12"
+    ]
+  },
+  {
+    "id": 9,
+    "owners": [
+      "Priya Shah"
+    ],
+    "collaborators": [],
+    "ownerStatus": "resolved",
+    "unassignedLabel": null,
+    "task": "draft the test plan for invoice rounding",
+    "status": "open",
+    "doneSource": null,
+    "doneAt": null,
+    "dueStatus": "resolved",
+    "dueDate": "2026-09-11",
+    "dueRaw": "by end of next week",
+    "occurrences": [
+      "2026-09-03-billing-migration-sync.md:11"
+    ]
+  },
+  {
+    "id": 10,
+    "owners": [
+      "Sam Okafor"
+    ],
+    "collaborators": [],
+    "ownerStatus": "resolved",
+    "unassignedLabel": null,
+    "task": "snapshot the production DB",
+    "status": "open",
+    "doneSource": null,
+    "doneAt": null,
+    "dueStatus": "unknown",
+    "dueDate": null,
+    "dueRaw": "before cutover",
+    "occurrences": [
+      "2026-09-03-billing-migration-sync.md:12"
+    ]
+  },
+  {
+    "id": 11,
+    "owners": [
+      "Rahul Mehta"
+    ],
+    "collaborators": [],
+    "ownerStatus": "resolved",
+    "unassignedLabel": null,
+    "task": "finish login screen",
+    "status": "open",
+    "doneSource": null,
+    "doneAt": null,
+    "dueStatus": "resolved",
+    "dueDate": "2026-09-09",
+    "dueRaw": "by Wed",
+    "occurrences": [
+      "2026-09-08-quote-portal-weekly.md:10"
+    ]
+  },
+  {
+    "id": 12,
+    "owners": [
+      "Meera Iyer"
+    ],
+    "collaborators": [],
+    "ownerStatus": "resolved",
+    "unassignedLabel": null,
+    "task": "ask Acme for their procurement contact",
+    "status": "open",
+    "doneSource": null,
+    "doneAt": null,
+    "dueStatus": "none",
+    "dueDate": null,
+    "dueRaw": null,
+    "occurrences": [
+      "2026-09-08-quote-portal-weekly.md:11"
+    ]
+  },
+  {
+    "id": 13,
+    "owners": [
+      "Karan Joshi"
+    ],
+    "collaborators": [],
+    "ownerStatus": "resolved",
+    "unassignedLabel": null,
+    "task": "send the vendor invoice list",
+    "status": "open",
+    "doneSource": null,
+    "doneAt": null,
+    "dueStatus": "resolved",
+    "dueDate": "2026-09-11",
+    "dueRaw": "by Friday",
+    "occurrences": [
+      "2026-09-09-qa-standup.md:9"
+    ]
+  },
+  {
+    "id": 14,
+    "owners": [
+      "Priya Shah"
+    ],
+    "collaborators": [],
+    "ownerStatus": "resolved",
+    "unassignedLabel": null,
+    "task": "set up the test data",
+    "status": "open",
+    "doneSource": null,
+    "doneAt": null,
+    "dueStatus": "none",
+    "dueDate": null,
+    "dueRaw": null,
+    "occurrences": [
+      "2026-09-09-qa-standup.md:10"
+    ]
+  },
+  {
+    "id": 15,
+    "owners": [
+      "Lena Fischer"
+    ],
+    "collaborators": [],
+    "ownerStatus": "resolved",
+    "unassignedLabel": null,
+    "task": "pull Acme's usage report for the last 6 months",
+    "status": "open",
+    "doneSource": null,
+    "doneAt": null,
+    "dueStatus": "resolved",
+    "dueDate": "2026-09-11",
+    "dueRaw": "by tomorrow",
+    "occurrences": [
+      "2026-09-10-acme-renewal-prep.md:9"
+    ]
+  },
+  {
+    "id": 16,
+    "owners": [
+      "Karan Joshi"
+    ],
+    "collaborators": [],
+    "ownerStatus": "resolved",
+    "unassignedLabel": null,
+    "task": "confirm discount ceiling with the CFO",
+    "status": "open",
+    "doneSource": null,
+    "doneAt": null,
+    "dueStatus": "resolved",
+    "dueDate": "2026-09-14",
+    "dueRaw": "by 2026-09-14",
+    "occurrences": [
+      "2026-09-10-acme-renewal-prep.md:10"
+    ]
+  },
+  {
+    "id": 17,
+    "owners": [
+      "Meera Iyer"
+    ],
+    "collaborators": [],
+    "ownerStatus": "resolved",
+    "unassignedLabel": null,
+    "task": "book the renewal call with Acme's CTO",
+    "status": "done",
+    "doneSource": "note",
+    "doneAt": "2026-10-14",
+    "dueStatus": "resolved",
+    "dueDate": "2026-09-30",
+    "dueRaw": "by Wednesday",
+    "occurrences": [
+      "2026-09-10-acme-renewal-prep.md:11",
+      "2026-09-28-acme-renewal-checkin.md:9",
+      "2026-10-14-acme-renewal-wrapup.md:11"
+    ]
+  },
+  {
+    "id": 18,
+    "owners": [],
+    "collaborators": [],
+    "ownerStatus": "unassigned",
+    "unassignedLabel": "Someone",
+    "task": "update the CRM notes",
+    "status": "open",
+    "doneSource": null,
+    "doneAt": null,
+    "dueStatus": "none",
+    "dueDate": null,
+    "dueRaw": null,
+    "occurrences": [
+      "2026-09-10-acme-renewal-prep.md:12"
+    ]
+  },
+  {
+    "id": 19,
+    "owners": [
+      "Anita Desai"
+    ],
+    "collaborators": [],
+    "ownerStatus": "resolved",
+    "unassignedLabel": null,
+    "task": "finalise the welcome-email copy",
+    "status": "done",
+    "doneSource": "note",
+    "doneAt": "2026-10-05",
+    "dueStatus": "resolved",
+    "dueDate": "2026-09-25",
+    "dueRaw": "by Friday",
+    "occurrences": [
+      "2026-09-14-onboarding-flow-design.md:9",
+      "2026-09-24-onboarding-flow-design.md:9",
+      "2026-10-05-onboarding-retro.md:11"
+    ]
+  },
+  {
+    "id": 20,
+    "owners": [
+      "Priya Shah"
+    ],
+    "collaborators": [],
+    "ownerStatus": "resolved",
+    "unassignedLabel": null,
+    "task": "write acceptance tests for the signup flow",
+    "status": "done",
+    "doneSource": "note",
+    "doneAt": "2026-09-24",
+    "dueStatus": "resolved",
+    "dueDate": "2026-09-18",
+    "dueRaw": "by 18 Sep",
+    "occurrences": [
+      "2026-09-14-onboarding-flow-design.md:10",
+      "2026-09-24-onboarding-flow-design.md:10"
+    ]
+  },
+  {
+    "id": 21,
+    "owners": [
+      "Rahul Verma"
+    ],
+    "collaborators": [],
+    "ownerStatus": "resolved",
+    "unassignedLabel": null,
+    "task": "estimate the SSO work",
+    "status": "open",
+    "doneSource": null,
+    "doneAt": null,
+    "dueStatus": "resolved",
+    "dueDate": "2026-09-28",
+    "dueRaw": "by Monday",
+    "occurrences": [
+      "2026-09-14-onboarding-flow-design.md:11",
+      "2026-09-24-onboarding-flow-design.md:12"
+    ]
+  },
+  {
+    "id": 22,
+    "owners": [
+      "Lena Fischer"
+    ],
+    "collaborators": [],
+    "ownerStatus": "resolved",
+    "unassignedLabel": null,
+    "task": "collect 5 customer quotes for the landing page",
+    "status": "open",
+    "doneSource": null,
+    "doneAt": null,
+    "dueStatus": "resolved",
+    "dueDate": "2026-10-02",
+    "dueRaw": "by 2 Oct",
+    "occurrences": [
+      "2026-09-14-onboarding-flow-design.md:12",
+      "2026-09-24-onboarding-flow-design.md:11"
+    ]
+  },
+  {
+    "id": 23,
+    "owners": [
+      "Anita Desai"
+    ],
+    "collaborators": [],
+    "ownerStatus": "resolved",
+    "unassignedLabel": null,
+    "task": "share updated wireframes",
+    "status": "open",
+    "doneSource": null,
+    "doneAt": null,
+    "dueStatus": "resolved",
+    "dueDate": "2026-09-24",
+    "dueRaw": "by Thursday",
+    "occurrences": [
+      "2026-09-15-quote-portal-weekly.md:10",
+      "2026-09-22-quote-portal-weekly.md:9"
+    ]
+  },
+  {
+    "id": 24,
+    "owners": [
+      "Rahul Mehta"
+    ],
+    "collaborators": [],
+    "ownerStatus": "resolved",
+    "unassignedLabel": null,
+    "task": "fix the pagination bug",
+    "status": "open",
+    "doneSource": null,
+    "doneAt": null,
+    "dueStatus": "resolved",
+    "dueDate": "2026-09-23",
+    "dueRaw": "by Wednesday",
+    "occurrences": [
+      "2026-09-15-quote-portal-weekly.md:12",
+      "2026-09-22-quote-portal-weekly.md:12"
+    ]
+  },
+  {
+    "id": 25,
+    "owners": [
+      "Lena Fischer"
+    ],
+    "collaborators": [],
+    "ownerStatus": "resolved",
+    "unassignedLabel": null,
+    "task": "draft the case study outline",
+    "status": "open",
+    "doneSource": null,
+    "doneAt": null,
+    "dueStatus": "resolved",
+    "dueDate": "2026-09-21",
+    "dueRaw": "by 2026-09-21",
+    "occurrences": [
+      "2026-09-16-standup.md:11"
+    ]
+  },
+  {
+    "id": 26,
+    "owners": [
+      "Meera Iyer"
+    ],
+    "collaborators": [],
+    "ownerStatus": "resolved",
+    "unassignedLabel": null,
+    "task": "update the pipeline sheet",
+    "status": "open",
+    "doneSource": null,
+    "doneAt": null,
+    "dueStatus": "resolved",
+    "dueDate": "2026-09-18",
+    "dueRaw": "by Friday",
+    "occurrences": [
+      "2026-09-16-standup.md:12"
+    ]
+  },
+  {
+    "id": 27,
+    "owners": [
+      "Priya? (Priya Nair|Priya Shah)"
+    ],
+    "collaborators": [],
+    "ownerStatus": "ambiguous",
+    "unassignedLabel": null,
+    "task": "sign off the cutover checklist",
+    "status": "open",
+    "doneSource": null,
+    "doneAt": null,
+    "dueStatus": "resolved",
+    "dueDate": "2026-09-21",
+    "dueRaw": "by Monday",
+    "occurrences": [
+      "2026-09-17-billing-migration-sync.md:9"
+    ]
+  },
+  {
+    "id": 28,
+    "owners": [
+      "Sam Okafor"
+    ],
+    "collaborators": [],
+    "ownerStatus": "resolved",
+    "unassignedLabel": null,
+    "task": "run the dry-run migration on staging",
+    "status": "open",
+    "doneSource": null,
+    "doneAt": null,
+    "dueStatus": "resolved",
+    "dueDate": "2026-09-22",
+    "dueRaw": "by 2026-09-22",
+    "occurrences": [
+      "2026-09-17-billing-migration-sync.md:10"
+    ]
+  },
+  {
+    "id": 29,
+    "owners": [
+      "Anita Desai"
+    ],
+    "collaborators": [],
+    "ownerStatus": "resolved",
+    "unassignedLabel": null,
+    "task": "audit colour contrast on the dashboard",
+    "status": "open",
+    "doneSource": null,
+    "doneAt": null,
+    "dueStatus": "resolved",
+    "dueDate": "2026-09-21",
+    "dueRaw": "by Mon",
+    "occurrences": [
+      "2026-09-18-design-review.md:11"
+    ]
+  },
+  {
+    "id": 30,
+    "owners": [
+      "Anita Desai",
+      "Rahul Mehta"
+    ],
+    "collaborators": [],
+    "ownerStatus": "resolved",
+    "unassignedLabel": null,
+    "task": "agree on the component API",
+    "status": "open",
+    "doneSource": null,
+    "doneAt": null,
+    "dueStatus": "resolved",
+    "dueDate": "2026-09-23",
+    "dueRaw": "by Wednesday",
+    "occurrences": [
+      "2026-09-18-design-review.md:12"
+    ]
+  },
+  {
+    "id": 31,
+    "owners": [
+      "Lena Fischer"
+    ],
+    "collaborators": [
+      "Priya Nair"
+    ],
+    "ownerStatus": "resolved",
+    "unassignedLabel": null,
+    "task": "collect user feedback on the prototype",
+    "status": "open",
+    "doneSource": null,
+    "doneAt": null,
+    "dueStatus": "resolved",
+    "dueDate": "2026-09-25",
+    "dueRaw": "by 2026-09-25",
+    "occurrences": [
+      "2026-09-18-design-review.md:13"
+    ]
+  },
+  {
+    "id": 32,
+    "owners": [],
+    "collaborators": [],
+    "ownerStatus": "unassigned",
+    "unassignedLabel": "Everyone",
+    "task": "review the prototype",
+    "status": "open",
+    "doneSource": null,
+    "doneAt": null,
+    "dueStatus": "unknown",
+    "dueDate": null,
+    "dueRaw": "before the next review",
+    "occurrences": [
+      "2026-09-18-design-review.md:14"
+    ]
+  },
+  {
+    "id": 33,
+    "owners": [],
+    "collaborators": [],
+    "ownerStatus": "unassigned",
+    "unassignedLabel": "TBD",
+    "task": "write the design-system changelog",
+    "status": "open",
+    "doneSource": null,
+    "doneAt": null,
+    "dueStatus": "none",
+    "dueDate": null,
+    "dueRaw": null,
+    "occurrences": [
+      "2026-09-18-design-review.md:15"
+    ]
+  },
+  {
+    "id": 34,
+    "owners": [
+      "Sam Okafor"
+    ],
+    "collaborators": [],
+    "ownerStatus": "resolved",
+    "unassignedLabel": null,
+    "task": "write the postmortem",
+    "status": "open",
+    "doneSource": null,
+    "doneAt": null,
+    "dueStatus": "resolved",
+    "dueDate": "2026-09-22",
+    "dueRaw": "by EOD tomorrow",
+    "occurrences": [
+      "2026-09-21-incident-review.md:14"
+    ]
+  },
+  {
+    "id": 35,
+    "owners": [
+      "Rahul Verma"
+    ],
+    "collaborators": [],
+    "ownerStatus": "resolved",
+    "unassignedLabel": null,
+    "task": "add idempotency keys to the payment call",
+    "status": "open",
+    "doneSource": null,
+    "doneAt": null,
+    "dueStatus": "resolved",
+    "dueDate": "2026-09-25",
+    "dueRaw": "by Friday",
+    "occurrences": [
+      "2026-09-21-incident-review.md:15"
+    ]
+  },
+  {
+    "id": 36,
+    "owners": [
+      "Priya Shah"
+    ],
+    "collaborators": [],
+    "ownerStatus": "resolved",
+    "unassignedLabel": null,
+    "task": "add a regression test for double charge",
+    "status": "open",
+    "doneSource": null,
+    "doneAt": null,
+    "dueStatus": "resolved",
+    "dueDate": "2026-09-25",
+    "dueRaw": "by 25 Sep",
+    "occurrences": [
+      "2026-09-21-incident-review.md:16"
+    ]
+  },
+  {
+    "id": 37,
+    "owners": [
+      "Karan Joshi"
+    ],
+    "collaborators": [],
+    "ownerStatus": "resolved",
+    "unassignedLabel": null,
+    "task": "refund affected customers",
+    "status": "open",
+    "doneSource": null,
+    "doneAt": null,
+    "dueStatus": "none",
+    "dueDate": null,
+    "dueRaw": null,
+    "occurrences": [
+      "2026-09-21-incident-review.md:17"
+    ]
+  },
+  {
+    "id": 38,
+    "owners": [
+      "Meera Iyer"
+    ],
+    "collaborators": [],
+    "ownerStatus": "resolved",
+    "unassignedLabel": null,
+    "task": "send Acme the procurement form",
+    "status": "done",
+    "doneSource": "note",
+    "doneAt": "2026-10-01",
+    "dueStatus": "resolved",
+    "dueDate": "2026-09-25",
+    "dueRaw": "by 2026-09-25",
+    "occurrences": [
+      "2026-09-22-quote-portal-weekly.md:11",
+      "2026-10-01-quote-portal-weekly.md:9"
+    ]
+  },
+  {
+    "id": 39,
+    "owners": [
+      "Rahul? (Rahul Mehta|Rahul Verma)"
+    ],
+    "collaborators": [],
+    "ownerStatus": "ambiguous",
+    "unassignedLabel": null,
+    "task": "rebase the feature branch",
+    "status": "open",
+    "doneSource": null,
+    "doneAt": null,
+    "dueStatus": "resolved",
+    "dueDate": "2026-09-24",
+    "dueRaw": "by Thursday",
+    "occurrences": [
+      "2026-09-23-standup.md:8"
+    ]
+  },
+  {
+    "id": 40,
+    "owners": [
+      "Sam Okafor"
+    ],
+    "collaborators": [],
+    "ownerStatus": "resolved",
+    "unassignedLabel": null,
+    "task": "rotate the staging credentials",
+    "status": "open",
+    "doneSource": null,
+    "doneAt": null,
+    "dueStatus": "none",
+    "dueDate": null,
+    "dueRaw": null,
+    "occurrences": [
+      "2026-09-23-standup.md:9"
+    ]
+  },
+  {
+    "id": 41,
+    "owners": [
+      "Priya Shah"
+    ],
+    "collaborators": [],
+    "ownerStatus": "resolved",
+    "unassignedLabel": null,
+    "task": "triage the open bug list",
+    "status": "open",
+    "doneSource": null,
+    "doneAt": null,
+    "dueStatus": "resolved",
+    "dueDate": "2026-09-28",
+    "dueRaw": "by Monday",
+    "occurrences": [
+      "2026-09-25-qa-sync.md:9"
+    ]
+  },
+  {
+    "id": 42,
+    "owners": [
+      "Rahul Verma"
+    ],
+    "collaborators": [],
+    "ownerStatus": "resolved",
+    "unassignedLabel": null,
+    "task": "fix the top three critical bugs",
+    "status": "open",
+    "doneSource": null,
+    "doneAt": null,
+    "dueStatus": "resolved",
+    "dueDate": "2026-10-02",
+    "dueRaw": "by 2026-10-02",
+    "occurrences": [
+      "2026-09-25-qa-sync.md:10"
+    ]
+  },
+  {
+    "id": 43,
+    "owners": [
+      "Karan Joshi"
+    ],
+    "collaborators": [],
+    "ownerStatus": "resolved",
+    "unassignedLabel": null,
+    "task": "send Acme the revised pricing sheet",
+    "status": "open",
+    "doneSource": null,
+    "doneAt": null,
+    "dueStatus": "resolved",
+    "dueDate": "2026-10-01",
+    "dueRaw": "by 2026-10-01",
+    "occurrences": [
+      "2026-09-28-acme-renewal-checkin.md:10"
+    ]
+  },
+  {
+    "id": 44,
+    "owners": [
+      "Lena Fischer"
+    ],
+    "collaborators": [],
+    "ownerStatus": "resolved",
+    "unassignedLabel": null,
+    "task": "share the usage report with Meera",
+    "status": "open",
+    "doneSource": null,
+    "doneAt": null,
+    "dueStatus": "none",
+    "dueDate": null,
+    "dueRaw": null,
+    "occurrences": [
+      "2026-09-28-acme-renewal-checkin.md:11"
+    ]
+  },
+  {
+    "id": 45,
+    "owners": [
+      "Priya Nair"
+    ],
+    "collaborators": [],
+    "ownerStatus": "resolved",
+    "unassignedLabel": null,
+    "task": "prepare the renewal one-pager",
+    "status": "open",
+    "doneSource": null,
+    "doneAt": null,
+    "dueStatus": "resolved",
+    "dueDate": "2026-10-02",
+    "dueRaw": "by Friday",
+    "occurrences": [
+      "2026-09-28-acme-renewal-checkin.md:12",
+      "2026-10-14-acme-renewal-wrapup.md:12"
+    ]
+  },
+  {
+    "id": 46,
+    "owners": [
+      "Priya Shah"
+    ],
+    "collaborators": [],
+    "ownerStatus": "resolved",
+    "unassignedLabel": null,
+    "task": "run the invoice rounding tests",
+    "status": "open",
+    "doneSource": null,
+    "doneAt": null,
+    "dueStatus": "resolved",
+    "dueDate": "2026-10-01",
+    "dueRaw": "by Thursday",
+    "occurrences": [
+      "2026-09-29-billing-cutover-planning.md:9"
+    ]
+  },
+  {
+    "id": 47,
+    "owners": [
+      "Priya Nair"
+    ],
+    "collaborators": [],
+    "ownerStatus": "resolved",
+    "unassignedLabel": null,
+    "task": "notify customers about the maintenance window",
+    "status": "done",
+    "doneSource": "note",
+    "doneAt": "2026-10-08",
+    "dueStatus": "resolved",
+    "dueDate": "2026-10-05",
+    "dueRaw": "by 2026-10-05",
+    "occurrences": [
+      "2026-09-29-billing-cutover-planning.md:10",
+      "2026-10-08-billing-go-no-go.md:12"
+    ]
+  },
+  {
+    "id": 48,
+    "owners": [
+      "Sam Okafor"
+    ],
+    "collaborators": [],
+    "ownerStatus": "resolved",
+    "unassignedLabel": null,
+    "task": "schedule cutover for Saturday 10 Oct",
+    "status": "open",
+    "doneSource": null,
+    "doneAt": null,
+    "dueStatus": "none",
+    "dueDate": null,
+    "dueRaw": null,
+    "occurrences": [
+      "2026-09-29-billing-cutover-planning.md:11"
+    ]
+  },
+  {
+    "id": 49,
+    "owners": [
+      "Karan Joshi"
+    ],
+    "collaborators": [],
+    "ownerStatus": "resolved",
+    "unassignedLabel": null,
+    "task": "freeze invoice edits from 9 Oct",
+    "status": "open",
+    "doneSource": null,
+    "doneAt": null,
+    "dueStatus": "none",
+    "dueDate": null,
+    "dueRaw": null,
+    "occurrences": [
+      "2026-09-29-billing-cutover-planning.md:12",
+      "2026-10-08-billing-go-no-go.md:11"
+    ]
+  },
+  {
+    "id": 50,
+    "owners": [
+      "Meera Iyer"
+    ],
+    "collaborators": [],
+    "ownerStatus": "resolved",
+    "unassignedLabel": null,
+    "task": "finalise the Q4 sales targets",
+    "status": "open",
+    "doneSource": null,
+    "doneAt": null,
+    "dueStatus": "resolved",
+    "dueDate": "2026-10-03",
+    "dueRaw": "by Oct 3rd",
+    "occurrences": [
+      "2026-09-30-q4-offsite.md:9"
+    ]
+  },
+  {
+    "id": 51,
+    "owners": [
+      "Karan Joshi"
+    ],
+    "collaborators": [],
+    "ownerStatus": "resolved",
+    "unassignedLabel": null,
+    "task": "validate targets against the budget",
+    "status": "open",
+    "doneSource": null,
+    "doneAt": null,
+    "dueStatus": "resolved",
+    "dueDate": "2026-10-05",
+    "dueRaw": "by Oct 5th",
+    "occurrences": [
+      "2026-09-30-q4-offsite.md:10"
+    ]
+  },
+  {
+    "id": 52,
+    "owners": [
+      "Lena Fischer"
+    ],
+    "collaborators": [],
+    "ownerStatus": "resolved",
+    "unassignedLabel": null,
+    "task": "run the customer survey, results",
+    "status": "open",
+    "doneSource": null,
+    "doneAt": null,
+    "dueStatus": "resolved",
+    "dueDate": "2026-10-15",
+    "dueRaw": "due 15 October",
+    "occurrences": [
+      "2026-09-30-q4-offsite.md:11"
+    ]
+  },
+  {
+    "id": 53,
+    "owners": [
+      "Sam Okafor"
+    ],
+    "collaborators": [],
+    "ownerStatus": "resolved",
+    "unassignedLabel": null,
+    "task": "propose the on-call rotation",
+    "status": "open",
+    "doneSource": null,
+    "doneAt": null,
+    "dueStatus": "resolved",
+    "dueDate": "2026-10-15",
+    "dueRaw": "by mid-October",
+    "occurrences": [
+      "2026-09-30-q4-offsite.md:12"
+    ]
+  },
+  {
+    "id": 54,
+    "owners": [
+      "Priya? (Priya Nair|Priya Shah)"
+    ],
+    "collaborators": [],
+    "ownerStatus": "ambiguous",
+    "unassignedLabel": null,
+    "task": "own the hiring plan for the two QA roles",
+    "status": "open",
+    "doneSource": null,
+    "doneAt": null,
+    "dueStatus": "none",
+    "dueDate": null,
+    "dueRaw": null,
+    "occurrences": [
+      "2026-09-30-q4-offsite.md:16"
+    ]
+  },
+  {
+    "id": 55,
+    "owners": [
+      "Rahul? (Rahul Mehta|Rahul Verma)"
+    ],
+    "collaborators": [],
+    "ownerStatus": "ambiguous",
+    "unassignedLabel": null,
+    "task": "prepare the architecture overview",
+    "status": "open",
+    "doneSource": null,
+    "doneAt": null,
+    "dueStatus": "resolved",
+    "dueDate": "2026-10-02",
+    "dueRaw": "by Friday",
+    "occurrences": [
+      "2026-09-30-q4-offsite.md:17"
+    ]
+  },
+  {
+    "id": 56,
+    "owners": [],
+    "collaborators": [],
+    "ownerStatus": "unassigned",
+    "unassignedLabel": "Everyone",
+    "task": "submit their Q4 goals",
+    "status": "open",
+    "doneSource": null,
+    "doneAt": null,
+    "dueStatus": "resolved",
+    "dueDate": "2026-10-07",
+    "dueRaw": "by 7 Oct",
+    "occurrences": [
+      "2026-09-30-q4-offsite.md:18"
+    ]
+  },
+  {
+    "id": 57,
+    "owners": [
+      "Anita Desai"
+    ],
+    "collaborators": [],
+    "ownerStatus": "resolved",
+    "unassignedLabel": null,
+    "task": "Refresh the brand kit",
+    "status": "open",
+    "doneSource": null,
+    "doneAt": null,
+    "dueStatus": "resolved",
+    "dueDate": "2026-10-09",
+    "dueRaw": "2026-10-09",
+    "occurrences": [
+      "2026-09-30-q4-offsite.md:22"
+    ]
+  },
+  {
+    "id": 58,
+    "owners": [
+      "Karan Joshi"
+    ],
+    "collaborators": [],
+    "ownerStatus": "resolved",
+    "unassignedLabel": null,
+    "task": "circulate the offsite summary",
+    "status": "open",
+    "doneSource": null,
+    "doneAt": null,
+    "dueStatus": "resolved",
+    "dueDate": "2026-10-01",
+    "dueRaw": "tomorrow",
+    "occurrences": [
+      "2026-09-30-q4-offsite.md:24"
+    ]
+  },
+  {
+    "id": 59,
+    "owners": [
+      "Karan Joshi"
+    ],
+    "collaborators": [],
+    "ownerStatus": "resolved",
+    "unassignedLabel": null,
+    "task": "approve the Q4 cloud spend",
+    "status": "done",
+    "doneSource": "note",
+    "doneAt": "2026-10-02",
+    "dueStatus": "resolved",
+    "dueDate": "2026-10-02",
+    "dueRaw": "by 2026-10-02",
+    "occurrences": [
+      "2026-09-30-standup.md:11",
+      "2026-10-02-finance-sync.md:9"
+    ]
+  },
+  {
+    "id": 60,
+    "owners": [
+      "Priya Nair"
+    ],
+    "collaborators": [],
+    "ownerStatus": "resolved",
+    "unassignedLabel": null,
+    "task": "share the Q4 roadmap draft",
+    "status": "open",
+    "doneSource": null,
+    "doneAt": null,
+    "dueStatus": "resolved",
+    "dueDate": "2026-10-02",
+    "dueRaw": "by Friday",
+    "occurrences": [
+      "2026-09-30-standup.md:12"
+    ]
+  },
+  {
+    "id": 61,
+    "owners": [
+      "Rahul Mehta"
+    ],
+    "collaborators": [],
+    "ownerStatus": "resolved",
+    "unassignedLabel": null,
+    "task": "deploy the beta to staging",
+    "status": "done",
+    "doneSource": "note",
+    "doneAt": "2026-10-13",
+    "dueStatus": "resolved",
+    "dueDate": "2026-10-07",
+    "dueRaw": "by tomorrow",
+    "occurrences": [
+      "2026-10-01-quote-portal-weekly.md:10",
+      "2026-10-06-quote-portal-weekly.md:9",
+      "2026-10-13-quote-portal-weekly.md:9"
+    ]
+  },
+  {
+    "id": 62,
+    "owners": [
+      "Anita Desai"
+    ],
+    "collaborators": [],
+    "ownerStatus": "resolved",
+    "unassignedLabel": null,
+    "task": "hand over final designs to dev",
+    "status": "open",
+    "doneSource": null,
+    "doneAt": null,
+    "dueStatus": "resolved",
+    "dueDate": "2026-10-06",
+    "dueRaw": "by 2026-10-06",
+    "occurrences": [
+      "2026-10-01-quote-portal-weekly.md:11"
+    ]
+  },
+  {
+    "id": 63,
+    "owners": [],
+    "collaborators": [],
+    "ownerStatus": "unassigned",
+    "unassignedLabel": "Team",
+    "task": "decide on the launch date",
+    "status": "open",
+    "doneSource": null,
+    "doneAt": null,
+    "dueStatus": "none",
+    "dueDate": null,
+    "dueRaw": null,
+    "occurrences": [
+      "2026-10-01-quote-portal-weekly.md:12"
+    ]
+  },
+  {
+    "id": 64,
+    "owners": [
+      "Sam Okafor"
+    ],
+    "collaborators": [],
+    "ownerStatus": "resolved",
+    "unassignedLabel": null,
+    "task": "cut cloud costs by 10% — proposal",
+    "status": "open",
+    "doneSource": null,
+    "doneAt": null,
+    "dueStatus": "resolved",
+    "dueDate": "2026-10-09",
+    "dueRaw": "by 2026-10-09",
+    "occurrences": [
+      "2026-10-02-finance-sync.md:10"
+    ]
+  },
+  {
+    "id": 65,
+    "owners": [
+      "Meera Iyer"
+    ],
+    "collaborators": [],
+    "ownerStatus": "resolved",
+    "unassignedLabel": null,
+    "task": "share the Q4 pipeline forecast",
+    "status": "open",
+    "doneSource": null,
+    "doneAt": null,
+    "dueStatus": "resolved",
+    "dueDate": "2026-10-07",
+    "dueRaw": "by Wednesday",
+    "occurrences": [
+      "2026-10-02-finance-sync.md:11"
+    ]
+  },
+  {
+    "id": 66,
+    "owners": [
+      "Karan Joshi"
+    ],
+    "collaborators": [],
+    "ownerStatus": "resolved",
+    "unassignedLabel": null,
+    "task": "prepare the board finance slide",
+    "status": "open",
+    "doneSource": null,
+    "doneAt": null,
+    "dueStatus": "resolved",
+    "dueDate": "2026-10-12",
+    "dueRaw": "by 12 Oct",
+    "occurrences": [
+      "2026-10-02-finance-sync.md:12"
+    ]
+  },
+  {
+    "id": 67,
+    "owners": [
+      "Meera Iyer"
+    ],
+    "collaborators": [],
+    "ownerStatus": "resolved",
+    "unassignedLabel": null,
+    "task": "chase Orbit Labs",
+    "status": "open",
+    "doneSource": null,
+    "doneAt": null,
+    "dueStatus": "unknown",
+    "dueDate": null,
+    "dueRaw": "by Friday",
+    "occurrences": [
+      "2026-10-03-sales-pipeline.md:6"
+    ]
+  },
+  {
+    "id": 68,
+    "owners": [
+      "Lena Fischer"
+    ],
+    "collaborators": [],
+    "ownerStatus": "resolved",
+    "unassignedLabel": null,
+    "task": "clean up duplicate leads",
+    "status": "open",
+    "doneSource": null,
+    "doneAt": null,
+    "dueStatus": "none",
+    "dueDate": null,
+    "dueRaw": null,
+    "occurrences": [
+      "2026-10-03-sales-pipeline.md:7"
+    ]
+  },
+  {
+    "id": 69,
+    "owners": [
+      "Rahul Verma"
+    ],
+    "collaborators": [],
+    "ownerStatus": "resolved",
+    "unassignedLabel": null,
+    "task": "start SSO spike",
+    "status": "open",
+    "doneSource": null,
+    "doneAt": null,
+    "dueStatus": "resolved",
+    "dueDate": "2026-10-13",
+    "dueRaw": "by next Tuesday",
+    "occurrences": [
+      "2026-10-05-onboarding-retro.md:9"
+    ]
+  },
+  {
+    "id": 70,
+    "owners": [
+      "Lena Fischer"
+    ],
+    "collaborators": [],
+    "ownerStatus": "resolved",
+    "unassignedLabel": null,
+    "task": "publish the customer quotes",
+    "status": "open",
+    "doneSource": null,
+    "doneAt": null,
+    "dueStatus": "resolved",
+    "dueDate": "2026-10-09",
+    "dueRaw": "by 9 Oct",
+    "occurrences": [
+      "2026-10-05-onboarding-retro.md:10"
+    ]
+  },
+  {
+    "id": 71,
+    "owners": [
+      "Priya Shah"
+    ],
+    "collaborators": [],
+    "ownerStatus": "resolved",
+    "unassignedLabel": null,
+    "task": "review the welcome email for accessibility",
+    "status": "open",
+    "doneSource": null,
+    "doneAt": null,
+    "dueStatus": "none",
+    "dueDate": null,
+    "dueRaw": null,
+    "occurrences": [
+      "2026-10-05-onboarding-retro.md:12"
+    ]
+  },
+  {
+    "id": 72,
+    "owners": [
+      "Meera Iyer"
+    ],
+    "collaborators": [],
+    "ownerStatus": "resolved",
+    "unassignedLabel": null,
+    "task": "demo the portal to Acme",
+    "status": "open",
+    "doneSource": null,
+    "doneAt": null,
+    "dueStatus": "resolved",
+    "dueDate": "2026-10-14",
+    "dueRaw": "on 2026-10-14",
+    "occurrences": [
+      "2026-10-06-quote-portal-weekly.md:10"
+    ]
+  },
+  {
+    "id": 73,
+    "owners": [
+      "Sam Okafor"
+    ],
+    "collaborators": [],
+    "ownerStatus": "resolved",
+    "unassignedLabel": null,
+    "task": "set up uptime monitoring",
+    "status": "open",
+    "doneSource": null,
+    "doneAt": null,
+    "dueStatus": "none",
+    "dueDate": null,
+    "dueRaw": null,
+    "occurrences": [
+      "2026-10-06-quote-portal-weekly.md:11"
+    ]
+  },
+  {
+    "id": 74,
+    "owners": [
+      "Priya Nair"
+    ],
+    "collaborators": [],
+    "ownerStatus": "resolved",
+    "unassignedLabel": null,
+    "task": "write the beta test checklist",
+    "status": "open",
+    "doneSource": null,
+    "doneAt": null,
+    "dueStatus": "resolved",
+    "dueDate": "2026-10-08",
+    "dueRaw": "by Thursday",
+    "occurrences": [
+      "2026-10-06-quote-portal-weekly.md:12"
+    ]
+  },
+  {
+    "id": 75,
+    "owners": [
+      "Rahul? (Rahul Mehta|Rahul Verma)"
+    ],
+    "collaborators": [],
+    "ownerStatus": "ambiguous",
+    "unassignedLabel": null,
+    "task": "review Anita's PR",
+    "status": "open",
+    "doneSource": null,
+    "doneAt": null,
+    "dueStatus": "resolved",
+    "dueDate": "2026-10-08",
+    "dueRaw": "by tomorrow",
+    "occurrences": [
+      "2026-10-07-standup.md:9"
+    ]
+  },
+  {
+    "id": 76,
+    "owners": [
+      "Anita Desai"
+    ],
+    "collaborators": [],
+    "ownerStatus": "resolved",
+    "unassignedLabel": null,
+    "task": "update the style guide",
+    "status": "open",
+    "doneSource": null,
+    "doneAt": null,
+    "dueStatus": "none",
+    "dueDate": null,
+    "dueRaw": null,
+    "occurrences": [
+      "2026-10-07-standup.md:10"
+    ]
+  },
+  {
+    "id": 77,
+    "owners": [
+      "Priya? (Priya Nair|Priya Shah)"
+    ],
+    "collaborators": [],
+    "ownerStatus": "ambiguous",
+    "unassignedLabel": null,
+    "task": "circulate the go/no-go summary",
+    "status": "open",
+    "doneSource": null,
+    "doneAt": null,
+    "dueStatus": "resolved",
+    "dueDate": "2026-10-08",
+    "dueRaw": "by EOD",
+    "occurrences": [
+      "2026-10-08-billing-go-no-go.md:9"
+    ]
+  },
+  {
+    "id": 78,
+    "owners": [
+      "Sam Okafor"
+    ],
+    "collaborators": [],
+    "ownerStatus": "resolved",
+    "unassignedLabel": null,
+    "task": "confirm rollback plan",
+    "status": "open",
+    "doneSource": null,
+    "doneAt": null,
+    "dueStatus": "resolved",
+    "dueDate": "2026-10-09",
+    "dueRaw": "by 2026-10-09",
+    "occurrences": [
+      "2026-10-08-billing-go-no-go.md:10"
+    ]
+  },
+  {
+    "id": 79,
+    "owners": [
+      "Sam Okafor"
+    ],
+    "collaborators": [],
+    "ownerStatus": "resolved",
+    "unassignedLabel": null,
+    "task": "enable MFA on all admin accounts",
+    "status": "open",
+    "doneSource": null,
+    "doneAt": null,
+    "dueStatus": "resolved",
+    "dueDate": "2026-10-16",
+    "dueRaw": "by 2026-10-16",
+    "occurrences": [
+      "2026-10-09-security-review.md:18"
+    ]
+  },
+  {
+    "id": 80,
+    "owners": [
+      "Rahul Verma"
+    ],
+    "collaborators": [],
+    "ownerStatus": "resolved",
+    "unassignedLabel": null,
+    "task": "patch the outdated express dependency",
+    "status": "open",
+    "doneSource": null,
+    "doneAt": null,
+    "dueStatus": "resolved",
+    "dueDate": "2026-10-12",
+    "dueRaw": "by Monday",
+    "occurrences": [
+      "2026-10-09-security-review.md:19"
+    ]
+  },
+  {
+    "id": 81,
+    "owners": [
+      "Priya Shah"
+    ],
+    "collaborators": [],
+    "ownerStatus": "resolved",
+    "unassignedLabel": null,
+    "task": "document the incident response steps",
+    "status": "open",
+    "doneSource": null,
+    "doneAt": null,
+    "dueStatus": "resolved",
+    "dueDate": "2026-10-23",
+    "dueRaw": "by 23 Oct",
+    "occurrences": [
+      "2026-10-09-security-review.md:20"
+    ]
+  },
+  {
+    "id": 82,
+    "owners": [
+      "Karan Joshi"
+    ],
+    "collaborators": [],
+    "ownerStatus": "resolved",
+    "unassignedLabel": null,
+    "task": "revoke access for the two ex-contractors",
+    "status": "done",
+    "doneSource": "note",
+    "doneAt": "2026-10-09",
+    "dueStatus": "none",
+    "dueDate": null,
+    "dueRaw": null,
+    "occurrences": [
+      "2026-10-09-security-review.md:21"
+    ]
+  },
+  {
+    "id": 83,
+    "owners": [
+      "Meera Iyer"
+    ],
+    "collaborators": [],
+    "ownerStatus": "resolved",
+    "unassignedLabel": null,
+    "task": "send the proposal to Orbit Labs",
+    "status": "open",
+    "doneSource": null,
+    "doneAt": null,
+    "dueStatus": "resolved",
+    "dueDate": "2026-10-13",
+    "dueRaw": "by Tuesday",
+    "occurrences": [
+      "2026-10-10-sales-weekly.md:9"
+    ]
+  },
+  {
+    "id": 84,
+    "owners": [
+      "Lena Fischer"
+    ],
+    "collaborators": [],
+    "ownerStatus": "resolved",
+    "unassignedLabel": null,
+    "task": "log the three new leads in CRM",
+    "status": "open",
+    "doneSource": null,
+    "doneAt": null,
+    "dueStatus": "resolved",
+    "dueDate": "2026-10-10",
+    "dueRaw": "by EOD",
+    "occurrences": [
+      "2026-10-10-sales-weekly.md:10"
+    ]
+  },
+  {
+    "id": 85,
+    "owners": [
+      "Lena Fischer"
+    ],
+    "collaborators": [],
+    "ownerStatus": "resolved",
+    "unassignedLabel": null,
+    "task": "update the Acme account notes",
+    "status": "done",
+    "doneSource": "note",
+    "doneAt": "2026-10-10",
+    "dueStatus": "none",
+    "dueDate": null,
+    "dueRaw": null,
+    "occurrences": [
+      "2026-10-10-sales-weekly.md:11"
+    ]
+  },
+  {
+    "id": 86,
+    "owners": [
+      "Sam Okafor"
+    ],
+    "collaborators": [],
+    "ownerStatus": "resolved",
+    "unassignedLabel": null,
+    "task": "decommission the old billing DB",
+    "status": "open",
+    "doneSource": null,
+    "doneAt": null,
+    "dueStatus": "resolved",
+    "dueDate": "2026-10-30",
+    "dueRaw": "by 2026-10-30",
+    "occurrences": [
+      "2026-10-12-billing-post-cutover.md:9"
+    ]
+  },
+  {
+    "id": 87,
+    "owners": [
+      "Priya Shah"
+    ],
+    "collaborators": [],
+    "ownerStatus": "resolved",
+    "unassignedLabel": null,
+    "task": "verify invoice totals for the first 50 invoices",
+    "status": "open",
+    "doneSource": null,
+    "doneAt": null,
+    "dueStatus": "resolved",
+    "dueDate": "2026-10-14",
+    "dueRaw": "by Wednesday",
+    "occurrences": [
+      "2026-10-12-billing-post-cutover.md:10"
+    ]
+  },
+  {
+    "id": 88,
+    "owners": [
+      "Karan Joshi"
+    ],
+    "collaborators": [],
+    "ownerStatus": "resolved",
+    "unassignedLabel": null,
+    "task": "reconcile September ledger",
+    "status": "open",
+    "doneSource": null,
+    "doneAt": null,
+    "dueStatus": "resolved",
+    "dueDate": "2026-10-15",
+    "dueRaw": "by 15 Oct",
+    "occurrences": [
+      "2026-10-12-billing-post-cutover.md:11"
+    ]
+  },
+  {
+    "id": 89,
+    "owners": [
+      "Rahul Verma"
+    ],
+    "collaborators": [],
+    "ownerStatus": "resolved",
+    "unassignedLabel": null,
+    "task": "write the migration runbook",
+    "status": "open",
+    "doneSource": null,
+    "doneAt": null,
+    "dueStatus": "none",
+    "dueDate": null,
+    "dueRaw": null,
+    "occurrences": [
+      "2026-10-12-billing-post-cutover.md:12"
+    ]
+  },
+  {
+    "id": 90,
+    "owners": [
+      "Anita Desai"
+    ],
+    "collaborators": [],
+    "ownerStatus": "resolved",
+    "unassignedLabel": null,
+    "task": "fix spacing issues flagged in review",
+    "status": "open",
+    "doneSource": null,
+    "doneAt": null,
+    "dueStatus": "resolved",
+    "dueDate": "2026-10-16",
+    "dueRaw": "by Friday",
+    "occurrences": [
+      "2026-10-13-quote-portal-weekly.md:10"
+    ]
+  },
+  {
+    "id": 91,
+    "owners": [
+      "Priya Nair"
+    ],
+    "collaborators": [],
+    "ownerStatus": "resolved",
+    "unassignedLabel": null,
+    "task": "collect beta feedback from Acme",
+    "status": "open",
+    "doneSource": null,
+    "doneAt": null,
+    "dueStatus": "resolved",
+    "dueDate": "2026-10-20",
+    "dueRaw": "by 2026-10-20",
+    "occurrences": [
+      "2026-10-13-quote-portal-weekly.md:11"
+    ]
+  },
+  {
+    "id": 92,
+    "owners": [
+      "Meera Iyer"
+    ],
+    "collaborators": [],
+    "ownerStatus": "resolved",
+    "unassignedLabel": null,
+    "task": "follow up on the demo",
+    "status": "open",
+    "doneSource": null,
+    "doneAt": null,
+    "dueStatus": "none",
+    "dueDate": null,
+    "dueRaw": null,
+    "occurrences": [
+      "2026-10-13-quote-portal-weekly.md:12"
+    ]
+  },
+  {
+    "id": 93,
+    "owners": [
+      "Karan Joshi"
+    ],
+    "collaborators": [],
+    "ownerStatus": "resolved",
+    "unassignedLabel": null,
+    "task": "send the final contract to legal",
+    "status": "open",
+    "doneSource": null,
+    "doneAt": null,
+    "dueStatus": "resolved",
+    "dueDate": "2026-10-15",
+    "dueRaw": "by tomorrow",
+    "occurrences": [
+      "2026-10-14-acme-renewal-wrapup.md:9"
+    ]
+  },
+  {
+    "id": 94,
+    "owners": [
+      "Lena Fischer"
+    ],
+    "collaborators": [],
+    "ownerStatus": "resolved",
+    "unassignedLabel": null,
+    "task": "schedule the quarterly business review for November",
+    "status": "open",
+    "doneSource": null,
+    "doneAt": null,
+    "dueStatus": "none",
+    "dueDate": null,
+    "dueRaw": null,
+    "occurrences": [
+      "2026-10-14-acme-renewal-wrapup.md:10"
+    ]
+  },
+  {
+    "id": 95,
+    "owners": [
+      "Sam Okafor"
+    ],
+    "collaborators": [],
+    "ownerStatus": "resolved",
+    "unassignedLabel": null,
+    "task": "chase the vendor",
+    "status": "open",
+    "doneSource": null,
+    "doneAt": null,
+    "dueStatus": "none",
+    "dueDate": null,
+    "dueRaw": null,
+    "occurrences": [
+      "untitled.md:1"
+    ]
+  },
+  {
+    "id": 96,
+    "owners": [
+      "Priya? (Priya Nair|Priya Shah)"
+    ],
+    "collaborators": [],
+    "ownerStatus": "ambiguous",
+    "unassignedLabel": null,
+    "task": "send the slides",
+    "status": "open",
+    "doneSource": null,
+    "doneAt": null,
+    "dueStatus": "unknown",
+    "dueDate": null,
+    "dueRaw": "by Friday",
+    "occurrences": [
+      "untitled.md:2"
+    ]
+  }
+]

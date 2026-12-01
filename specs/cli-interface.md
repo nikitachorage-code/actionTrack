@@ -25,7 +25,7 @@ actiontrack <command> --help
 
 | Topic | Rule |
 |---|---|
-| Streams | Results go to **stdout**. Warnings, skip notices and errors go to **stderr**. |
+| Streams | Results go to **stdout**, including the ingest summary and its list of skipped and ignored files (FR-ING-10). Warnings and errors go to **stderr**. |
 | Colour | None. Output is plain text and stable for tests and pipes. |
 | Arguments | Names and paths containing spaces must be quoted by the shell: `actiontrack followup "Priya Nair"`, `actiontrack ingest "notes (1)"`. |
 | Case | Owner names are matched case-insensitively. IDs accept an optional `#` (`done #3`). |
@@ -86,6 +86,8 @@ untitled.md:1                            W_OWNER_ROSTER       "Sam" resolved to 
 untitled.md:2                            W_OWNER_AMBIGUOUS    "Priya" could be Priya Nair or Priya Shah; not assigned
 untitled.md:2                            W_DUE_UNKNOWN        due "by Friday" needs a meeting date; left unknown
 ```
+
+Skip and ignore lines use these reasons: `empty file`, `binary content (not a text file)`, `not valid UTF-8 text`, `could not be read (<error code>)` (e.g. `EACCES`), `not a .md file`, `directory (not scanned)`. Warning messages follow the templates in functional-spec §1.9.
 
 **Second run, nothing changed**:
 ```

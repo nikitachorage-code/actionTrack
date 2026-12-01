@@ -54,7 +54,7 @@ The body is parsed into a Markdown AST (CommonMark + GFM: task lists, tables, fr
 |---|---|
 | X-1 **Checkbox items** | Every GFM task-list item (`checked` is true or false) gives one occurrence of `kind = checkbox`, with `checked = true` for `[x]` and `[X]`. Bullets `-`, `*` and `+`, at any nesting depth and in any section. A nested item is an independent occurrence; its parent's text is not included. |
 | X-2 **Item text** | The plain text of the item's first paragraph: inline formatting is stripped, links become their text, code spans become their content, and whitespace is collapsed. |
-| X-3 **`ACTION:` lines** | Every line of a paragraph that starts with `ACTION:` (case-insensitive) gives one occurrence of `kind = action_line`, `checked = false`. |
+| X-3 **`ACTION:` lines** | Every line of a paragraph that starts with `ACTION:` (case-insensitive) gives one occurrence of `kind = action_line`, `checked = false`. The paragraph may be inside a plain (non-task) list item, so `- ACTION: Karan to send X` is an occurrence; the first paragraph of a task item is the item itself (X-1) and is not also an `ACTION:` line. |
 | X-4 **Tables** | A GFM table whose header has an owner column (`Owner`, `Who`, `Assignee`) **and** an action column (`Action`, `Task`, `Item`), plus an optional due column (`Due`, `Due date`, `Deadline`, `When`), gives one occurrence per body row: `kind = table`, `checked = false`. The owner comes from the owner cell, the task from the action cell, and the due expression is the due cell parsed with grammar D (no keyword needed). Other tables are ignored. |
 | X-5 **Exclusions** | Nothing inside a blockquote, a fenced or indented code block, or an HTML node/comment is ever an occurrence. Plain bullets without a checkbox and prose sentences are not occurrences (out of scope). |
 | X-6 **Source reference** | `line` = the 1-based line where the item/row/line starts in the original file. `raw_text` = that source line verbatim, without its line terminator. |
@@ -161,6 +161,12 @@ Warnings go to stderr after the summary. They never change the exit code.
   - `W_ATTENDEES_MISSING`: `no attendee list`.
   - `W_EMPTY_TASK`: `action has no task text after the owner and due date; skipped`.
   - `W_REOPEN_IGNORED`: `item #<id> is already done; this unchecked mention does not reopen it`.
+  - `W_FRONTMATTER`: `front matter is not valid YAML; ignored`.
+  - `W_DATE_WEEKDAY`: `meeting date "<raw>" names the wrong weekday; using <date>`.
+  - `W_DATE_FILENAME_MISMATCH`: `meeting date <date> differs from file name date <filename date>; using the meeting date`.
+  - `W_DUE_WEEKDAY`: `due "<due_raw>" names the wrong weekday; using <date>`.
+  - `W_DUE_YEAR_ROLLED`: `due "<due_raw>" is before the meeting; assumed <date>`.
+- **Skip and ignore reasons** (report lines, cli-interface §3.1): `SKIP_EMPTY` `empty file` · `SKIP_BINARY` `binary content (not a text file)` · `SKIP_ENCODING` `not valid UTF-8 text` · `SKIP_UNREADABLE` `could not be read (<error code>)` · `IGNORED_NOT_MD` `not a .md file` · `IGNORED_DIRECTORY` `directory (not scanned)`.
 
 | Code | Level | Raised by |
 |---|---|---|
