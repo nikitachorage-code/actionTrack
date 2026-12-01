@@ -77,3 +77,93 @@ export interface ParsedNote {
   readonly occurrences: readonly RawOccurrence[];
   readonly warnings: readonly MeetingWarning[];
 }
+
+// ---------------------------------------------------------------------------
+// Action text, due dates and owners (milestone M3)
+
+/** A due expression in grammar D (functional-spec §1.6), before resolution. */
+export type DueExpr =
+  /** D-1 (ISO, year always given), D-2, D-3 (optional leading weekday). */
+  | {
+      readonly kind: 'date';
+      readonly year: number | null;
+      readonly month: number;
+      readonly day: number;
+      readonly weekday: number | null;
+    }
+  /** D-4 (`Friday`, `this Friday`) and D-5 (`next Friday`). */
+  | { readonly kind: 'weekday'; readonly weekday: number; readonly next: boolean }
+  /** D-6 … D-11. */
+  | {
+      readonly kind: 'relative';
+      readonly which: 'today' | 'tomorrow' | 'endOfWeek' | 'nextWeek' | 'endOfNextWeek' | 'endOfMonth';
+    }
+  /** D-12 `end of <Month>` and D-13 `mid-<Month>`. */
+  | { readonly kind: 'monthPoint'; readonly point: 'end' | 'mid'; readonly month: number; readonly year: number | null };
+
+/** The due phrase found in an action (T-6). `expr` is null when the phrase is not in grammar D. */
+export interface DuePhrase {
+  /** The phrase as written, e.g. `by Friday`, `before cutover`, `2026-10-09` (table cell). */
+  readonly raw: string;
+  readonly expr: DueExpr | null;
+}
+
+/** One owner or collaborator token as written (T-2, T-3). */
+export interface OwnerToken {
+  /** As written: `Priya`, `Priya N.`, `@anita`, `PN`. */
+  readonly raw: string;
+  /** The name to look up: `raw` without a leading `@`. */
+  readonly name: string;
+}
+
+/** An action split into owner, task and due phrase (T-1 … T-6). */
+export interface ParsedAction {
+  /** The owner expression as written (T-2/T-3), or null (T-5). */
+  readonly ownerExpr: string | null;
+  /** Person-like owner tokens, in written order (group words excluded). */
+  readonly owners: readonly OwnerToken[];
+  readonly collaborators: readonly OwnerToken[];
+  /** The group word as written when the owner expression is only group words (T-4, O-1). */
+  readonly groupLabel: string | null;
+  readonly task: string;
+  /** Null when no due phrase was stated (T-6f). */
+  readonly due: DuePhrase | null;
+}
+
+export type DueResolution =
+  | { readonly status: 'resolved'; readonly date: string; readonly warnings: readonly OccurrenceWarning[] }
+  | { readonly status: 'unknown'; readonly warnings: readonly OccurrenceWarning[] };
+
+/** A person in the roster (data-model §2). */
+export interface RosterPerson {
+  readonly fullName: string;
+  readonly firstName: string;
+  readonly lastName: string | null;
+}
+
+export type TokenResolution =
+  | { readonly resolution: 'resolved'; readonly person: RosterPerson }
+  | { readonly resolution: 'ambiguous'; readonly candidates: readonly string[] }
+  | { readonly resolution: 'unknown' };
+
+export type ResolvedToken = OwnerToken & TokenResolution;
+
+export type OwnerStatus = 'resolved' | 'ambiguous' | 'unknown' | 'unassigned';
+
+export interface OwnerResolution {
+  readonly ownerStatus: OwnerStatus;
+  readonly unassignedLabel: string | null;
+  readonly owners: readonly ResolvedToken[];
+  readonly collaborators: readonly ResolvedToken[];
+  readonly warnings: readonly OccurrenceWarning[];
+}
+
+/** Occurrence-level warnings (functional-spec §1.9); the line is attached by the caller. */
+export type OccurrenceWarning =
+  | { readonly code: 'W_OWNER_AMBIGUOUS'; readonly raw: string; readonly candidates: readonly string[] }
+  | { readonly code: 'W_OWNER_ROSTER'; readonly raw: string; readonly fullName: string }
+  | { readonly code: 'W_OWNER_UNKNOWN'; readonly raw: string }
+  | { readonly code: 'W_DUE_UNKNOWN'; readonly dueRaw: string; readonly reason: 'anchor' | 'unresolvable' }
+  | { readonly code: 'W_DUE_WEEKDAY'; readonly dueRaw: string; readonly date: string }
+  | { readonly code: 'W_DUE_YEAR_ROLLED'; readonly dueRaw: string; readonly date: string }
+  | { readonly code: 'W_EMPTY_TASK' };

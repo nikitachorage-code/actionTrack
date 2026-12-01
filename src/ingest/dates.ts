@@ -1,7 +1,9 @@
-// Calendar-date helpers and meeting-date parsing (P-9, P-10). Pure: dates are
-// `YYYY-MM-DD` strings handled as UTC calendar dates, so time zones cannot
-// affect results, and the system clock is never read (NFR-01).
-// The due-date grammar (D-1 … D-14) is added in milestone M3.
+// Calendar-date helpers, meeting-date parsing (P-9, P-10) and the due-date
+// grammar and resolver (D-1 … D-14). Pure: dates are `YYYY-MM-DD` strings
+// handled as UTC calendar dates, so time zones cannot affect results. Due dates
+// resolve against the meeting date only; the system clock is never read
+// (BR-01, NFR-01).
+import type { DueExpr, DuePhrase, DueResolution, OccurrenceWarning } from './types.js';
 
 export interface YMD {
   readonly year: number;
@@ -143,4 +145,182 @@ export function parseMeetingDate(raw: string | null): MeetingDateResult {
 export function filenameDate(fileName: string): string | null {
   const m = /^(\d{4}-\d{2}-\d{2})(?!\d)/.exec(fileName);
   return m && parseIsoDate(m[1] ?? '') ? (m[1] ?? null) : null;
+}
+
+// ---------------------------------------------------------------------------
+// Due-date grammar (D-1 … D-13). Matching is case-insensitive; whitespace runs
+// count as one space. Calendar weeks run Monday–Sunday.
+
+const WD = `(${WEEKDAY_ALT})`;
+const MON = `(${MONTH_ALT})`;
+const OPT_WD = `(?:${WD},?\\s+)?`;
+
+const DUE_ISO = new RegExp(`^${OPT_WD}(\\d{4})-(\\d{2})-(\\d{2})$`, 'i');
+const DUE_DAY_MONTH = new RegExp(`^${OPT_WD}(\\d{1,2})\\s+${MON}(?:\\s+(\\d{4}))?$`, 'i');
+const DUE_MONTH_DAY = new RegExp(`^${OPT_WD}${MON}\\s+(\\d{1,2})(?:st|nd|rd|th)?(?:,\\s*(\\d{4}))?$`, 'i');
+const DUE_WEEKDAY = new RegExp(`^(?:this\\s+)?${WD}$`, 'i');
+const DUE_NEXT_WEEKDAY = new RegExp(`^next\\s+${WD}$`, 'i');
+const DUE_END_OF_NAMED_MONTH = new RegExp(`^end\\s+of\\s+${MON}(?:\\s+(\\d{4}))?$`, 'i');
+const DUE_MID_MONTH = new RegExp(`^mid(?:-|\\s+)${MON}(?:\\s+(\\d{4}))?$`, 'i');
+
+type RelativeWhich = Extract<DueExpr, { kind: 'relative' }>['which'];
+
+const RELATIVE: Readonly<Record<string, RelativeWhich>> = {
+  'today': 'today', // D-6
+  'eod': 'today',
+  'eod today': 'today',
+  'end of day': 'today',
+  'tomorrow': 'tomorrow', // D-7
+  'eod tomorrow': 'tomorrow',
+  'end of week': 'endOfWeek', // D-8
+  'end of this week': 'endOfWeek',
+  'eow': 'endOfWeek',
+  'next week': 'nextWeek', // D-9
+  'end of next week': 'endOfNextWeek', // D-10
+  'end of month': 'endOfMonth', // D-11
+  'end of the month': 'endOfMonth',
+  'eom': 'endOfMonth',
+};
+
+function optYear(s: string | undefined): number | null {
+  return s === undefined ? null : Number(s);
+}
+
+function optWeekday(s: string | undefined): number | null {
+  return s === undefined ? null : weekdayNumber(s);
+}
+
+function dateExpr(year: number | null, month: string | undefined, day: string | undefined, weekday: string | undefined): DueExpr {
+  return { kind: 'date', year, month: monthNumber(month ?? '') ?? 0, day: Number(day), weekday: optWeekday(weekday) };
+}
+
+/** Parses a complete due expression in grammar D, or returns null. */
+export function parseDueExpr(text: string): DueExpr | null {
+  const t = text.trim().replace(/\s+/g, ' ');
+
+  const iso = DUE_ISO.exec(t);
+  if (iso) {
+    return { kind: 'date', year: Number(iso[2]), month: Number(iso[3]), day: Number(iso[4]), weekday: optWeekday(iso[1]) };
+  }
+  const dm = DUE_DAY_MONTH.exec(t);
+  if (dm) return dateExpr(optYear(dm[4]), dm[3], dm[2], dm[1]);
+  const md = DUE_MONTH_DAY.exec(t);
+  if (md) return dateExpr(optYear(md[4]), md[2], md[3], md[1]);
+
+  const wd = DUE_WEEKDAY.exec(t);
+  if (wd) return { kind: 'weekday', weekday: weekdayNumber(wd[1] ?? '') ?? 0, next: false };
+  const next = DUE_NEXT_WEEKDAY.exec(t);
+  if (next) return { kind: 'weekday', weekday: weekdayNumber(next[1] ?? '') ?? 0, next: true };
+
+  const relative = RELATIVE[t.toLowerCase()];
+  if (relative !== undefined) return { kind: 'relative', which: relative };
+
+  const end = DUE_END_OF_NAMED_MONTH.exec(t);
+  if (end) return { kind: 'monthPoint', point: 'end', month: monthNumber(end[1] ?? '') ?? 0, year: optYear(end[2]) };
+  const mid = DUE_MID_MONTH.exec(t);
+  if (mid) return { kind: 'monthPoint', point: 'mid', month: monthNumber(mid[1] ?? '') ?? 0, year: optYear(mid[2]) };
+
+  return null;
+}
+
+/** D-1 … D-3: an explicit calendar date (T-6b accepts only these after `on`). */
+export function isExplicitDate(expr: DueExpr | null): boolean {
+  return expr?.kind === 'date';
+}
+
+/** Monday of the calendar week containing `iso`. */
+function mondayOf(iso: string): string {
+  return addDays(iso, -((weekdayOf(iso) + 6) % 7));
+}
+
+function unknownDue(raw: string, reason: 'anchor' | 'unresolvable'): DueResolution {
+  return { status: 'unknown', warnings: [{ code: 'W_DUE_UNKNOWN', dueRaw: raw, reason }] };
+}
+
+function resolvedDue(date: string, warnings: readonly OccurrenceWarning[] = []): DueResolution {
+  return { status: 'resolved', date, warnings };
+}
+
+/**
+ * D-2 year rule (also used by D-12/D-13): the stated year; otherwise the
+ * meeting's year, rolled to the next year with W_DUE_YEAR_ROLLED when the
+ * date would fall before the meeting. Impossible dates are unknown.
+ */
+function inYear(
+  raw: string,
+  month: number,
+  dayIn: (year: number) => number,
+  year: number | null,
+  meeting: string | null,
+): DueResolution {
+  const build = (y: number): string | null => {
+    const d = dayIn(y);
+    return isRealDate(y, month, d) ? formatYmd({ year: y, month, day: d }) : null;
+  };
+  if (year !== null) {
+    const date = build(year);
+    return date === null ? unknownDue(raw, 'unresolvable') : resolvedDue(date);
+  }
+  if (meeting === null) return unknownDue(raw, 'anchor');
+  const meetingYear = Number(meeting.slice(0, 4));
+  const date = build(meetingYear);
+  if (date === null) return unknownDue(raw, 'unresolvable');
+  if (date >= meeting) return resolvedDue(date);
+  const rolled = build(meetingYear + 1);
+  return rolled === null
+    ? unknownDue(raw, 'unresolvable')
+    : resolvedDue(rolled, [{ code: 'W_DUE_YEAR_ROLLED', dueRaw: raw, date: rolled }]);
+}
+
+function resolveRelative(which: RelativeWhich, meeting: string): string {
+  const wd = weekdayOf(meeting);
+  switch (which) {
+    case 'today':
+      return meeting; // D-6
+    case 'tomorrow':
+      return addDays(meeting, 1); // D-7
+    case 'endOfWeek':
+      return addDays(meeting, (5 - wd + 7) % 7); // D-8: first Friday on or after M
+    case 'nextWeek':
+      return addDays(mondayOf(meeting), 7); // D-9: Monday of the next week
+    case 'endOfNextWeek':
+      return addDays(mondayOf(meeting), 11); // D-10: Friday of the next week
+    case 'endOfMonth': {
+      const year = Number(meeting.slice(0, 4));
+      const month = Number(meeting.slice(5, 7));
+      return formatYmd({ year, month, day: daysInMonth(year, month) }); // D-11
+    }
+  }
+}
+
+/**
+ * D-1 … D-14: resolves a due phrase against the meeting date `meeting`
+ * (`YYYY-MM-DD`, or null when the note's date is missing or unparseable).
+ * A phrase outside the grammar or an impossible date is unknown; without a
+ * meeting date only explicit dates with a year resolve (BR-02, D-14).
+ */
+export function resolveDue(phrase: DuePhrase, meeting: string | null): DueResolution {
+  const { raw, expr } = phrase;
+  if (expr === null) return unknownDue(raw, 'unresolvable');
+
+  if (expr.kind === 'date') {
+    const r = inYear(raw, expr.month, () => expr.day, expr.year, meeting); // D-1, D-2
+    if (r.status === 'unknown' || expr.weekday === null || expr.weekday === weekdayOf(r.date)) return r;
+    return resolvedDue(r.date, [{ code: 'W_DUE_WEEKDAY', dueRaw: raw, date: r.date }, ...r.warnings]); // D-3
+  }
+
+  if (meeting === null) return unknownDue(raw, 'anchor'); // D-14
+
+  switch (expr.kind) {
+    case 'weekday': {
+      if (expr.next) return resolvedDue(addDays(mondayOf(meeting), 7 + ((expr.weekday + 6) % 7))); // D-5
+      return resolvedDue(addDays(meeting, (expr.weekday - weekdayOf(meeting) + 7) % 7 || 7)); // D-4: strictly after M
+    }
+    case 'relative':
+      return resolvedDue(resolveRelative(expr.which, meeting));
+    case 'monthPoint': {
+      const dayIn = (year: number) => (expr.point === 'mid' ? 15 : daysInMonth(year, expr.month));
+      return inYear(raw, expr.month, dayIn, expr.year, meeting); // D-12, D-13
+    }
+  }
 }
