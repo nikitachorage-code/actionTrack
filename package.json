@@ -1,0 +1,34 @@
+{
+  "name": "actiontrack",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Track action items from Markdown meeting notes and create Gmail follow-up drafts (never sends).",
+  "type": "module",
+  "bin": {
+    "actiontrack": "dist/bin.js"
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "test": "vitest run",
+    "lint": "oxlint"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "1.32.2",
+    "commander": "15.1.0",
+    "remark-frontmatter": "5.0.0",
+    "remark-gfm": "4.0.1",
+    "remark-parse": "11.0.0",
+    "unified": "11.0.5",
+    "yaml": "2.9.1",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "24.19.4",
+    "oxlint": "1.96.0",
+    "typescript": "7.0.2",
+    "vitest": "5.1.2"
+  }
+}

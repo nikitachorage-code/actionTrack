@@ -1,0 +1,2 @@
+# Golden fixtures must stay byte-identical (CRLF file, binary scratch.md, empty file)
+notes/** -text -diff

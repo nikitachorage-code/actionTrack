@@ -1,0 +1,12 @@
+node_modules/
+dist/
+coverage/
+*.log
+
+# local store and config must never be committed
+.actiontrack/
+*.db
+people.json
+gmail-mcp.json
+.env
+.env.*
