@@ -324,3 +324,11 @@ export function resolveDue(phrase: DuePhrase, meeting: string | null): DueResolu
     }
   }
 }
+
+/**
+ * BR-08: overdue is derived, never stored: open, with a resolved due date
+ * strictly before `today`. Due today is not overdue.
+ */
+export function isOverdue(item: { readonly status: string; readonly dueStatus: string; readonly dueDate: string | null }, today: string): boolean {
+  return item.status === 'open' && item.dueStatus === 'resolved' && item.dueDate !== null && item.dueDate < today;
+}

@@ -7,7 +7,7 @@ import { ingestCommand } from './commands/ingest.js';
 import { listCommand } from './commands/list.js';
 import type { Deps } from './deps.js';
 import { AppError, UserError, type ExitCode } from './errors.js';
-import { renderIngestReport } from './render.js';
+import { renderDone, renderIngestReport, renderList } from './render.js';
 
 /** Kept in sync with package.json "version" (checked by tests/unit/runtime.test.ts). */
 export const VERSION = '0.1.0';
@@ -93,7 +93,7 @@ function buildProgram(deps: Deps, usage: UsageContext): Command {
     .option('--all', 'include completed items')
     .option('--owner <name>', 'only items owned by this person (full name, alias or unique first name)')
     .action(async (opts: { all?: boolean; owner?: string }) => {
-      await listCommand({ all: opts.all === true, owner: opts.owner }, deps);
+      deps.stdout.write(renderList(await listCommand({ all: opts.all === true, owner: opts.owner }, deps)));
     });
 
   configure(program.command('done'))
@@ -102,7 +102,7 @@ function buildProgram(deps: Deps, usage: UsageContext): Command {
     .usage('<id>')
     .argument('<id>', 'the item ID shown by "actiontrack list" (e.g. 12 or #12)')
     .action(async (rawId: string) => {
-      await doneCommand({ id: parseItemId(rawId) }, deps);
+      deps.stdout.write(renderDone(await doneCommand({ id: parseItemId(rawId) }, deps)));
     });
 
   configure(program.command('followup'))

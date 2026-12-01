@@ -169,6 +169,34 @@ export type OccurrenceWarning =
   | { readonly code: 'W_EMPTY_TASK' };
 
 // ---------------------------------------------------------------------------
+// Stored items as read back for list / done / followup (milestones M5–M7)
+
+export interface StoredOwner {
+  readonly rawName: string;
+  /** Set when resolved. */
+  readonly fullName: string | null;
+  readonly resolution: 'resolved' | 'ambiguous' | 'unknown';
+  readonly candidates: readonly string[] | null;
+}
+
+export interface StoredItem {
+  readonly id: number;
+  readonly task: string;
+  readonly status: 'open' | 'done';
+  readonly doneSource: 'note' | 'cli' | null;
+  readonly doneAt: string | null;
+  readonly ownerStatus: OwnerStatus;
+  readonly unassignedLabel: string | null;
+  readonly dueStatus: 'none' | 'resolved' | 'unknown';
+  readonly dueDate: string | null;
+  readonly dueRaw: string | null;
+  /** Owner-role tokens in written order (collaborators are not listed). */
+  readonly owners: readonly StoredOwner[];
+  /** The occurrence with the latest sort date (present ones preferred), as `file:line`. */
+  readonly source: string;
+}
+
+// ---------------------------------------------------------------------------
 // Ingest report (milestone M4, functional-spec §1.10)
 
 export type ReportWarning =

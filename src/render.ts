@@ -1,5 +1,73 @@
 // Console formatting (cli-interface §3). Pure: values in, text out.
-import type { IgnoreReason, IngestReport, LocatedWarning, ReportWarning, SkipReason } from './ingest/types.js';
+import type { IgnoreReason, IngestReport, LocatedWarning, ReportWarning, SkipReason, StoredItem, StoredOwner } from './ingest/types.js';
+
+// ---------------------------------------------------------------------------
+// Items (list, done)
+
+function ownerToken(o: StoredOwner): string {
+  if (o.resolution === 'resolved') return o.fullName ?? o.rawName;
+  if (o.resolution === 'ambiguous') return `${o.rawName}? (${(o.candidates ?? []).join('|')})`;
+  return `${o.rawName}?`;
+}
+
+/** L-5 owner cell: `Anita Desai, Rahul Mehta` · `Priya? (Priya Nair|Priya Shah)` · `Bob?` · `(unassigned: Everyone)`. */
+export function ownerCell(item: Pick<StoredItem, 'ownerStatus' | 'unassignedLabel' | 'owners'>): string {
+  if (item.ownerStatus === 'unassigned') return item.unassignedLabel === null ? '(unassigned)' : `(unassigned: ${item.unassignedLabel})`;
+  return item.owners.map(ownerToken).join(', ');
+}
+
+/** L-4 due cell: `YYYY-MM-DD` · `unknown ("<due_raw>")` · `—`. */
+export function dueCell(item: Pick<StoredItem, 'dueStatus' | 'dueDate' | 'dueRaw'>): string {
+  if (item.dueStatus === 'resolved') return item.dueDate ?? '';
+  if (item.dueStatus === 'unknown') return `unknown ("${item.dueRaw ?? ''}")`;
+  return '—';
+}
+
+export interface ListFooter {
+  readonly open: number;
+  readonly overdue: number;
+  readonly notSet: number;
+  readonly unknown: number;
+  /** Only with --all. */
+  readonly done: number | null;
+}
+
+export type ListView =
+  | { readonly kind: 'empty' }
+  | { readonly kind: 'no-match' }
+  | { readonly kind: 'rows'; readonly rows: readonly (StoredItem & { readonly overdue: boolean })[]; readonly footer: ListFooter };
+
+/** `list` output (L-4 … L-8): a table with widths fitted to all rows, never truncated, then the footer. */
+export function renderList(view: ListView): string {
+  if (view.kind === 'empty') return 'No action items yet. Run: actiontrack ingest <folder>\n';
+  if (view.kind === 'no-match') return 'No matching action items.\n';
+  const table = [
+    ['ID', 'Status', 'Due', 'Owner', 'Task', 'Source'],
+    ...view.rows.map((r) => [String(r.id), r.status === 'done' ? 'done' : r.overdue ? 'overdue' : 'open', dueCell(r), ownerCell(r), r.task, r.source]),
+  ];
+  const widths = table[0]!.map((_, c) => Math.max(...table.map((row) => (row[c] ?? '').length)));
+  const lines = table.map((row) => row.map((cell, c) => (c === row.length - 1 ? cell : cell.padEnd(widths[c] ?? 0))).join('  '));
+  const f = view.footer;
+  const footer = `${f.open} open · ${f.overdue} overdue · ${f.notSet + f.unknown} without due date (${f.notSet} not set, ${f.unknown} unknown)${f.done === null ? '' : ` · ${f.done} done`}`;
+  return `${[...lines, footer].join('\n')}\n`;
+}
+
+export type DoneView =
+  | { readonly kind: 'marked'; readonly item: StoredItem }
+  | { readonly kind: 'already-cli'; readonly id: number; readonly doneAt: string }
+  | { readonly kind: 'already-note'; readonly id: number; readonly fileName: string; readonly meetingDate: string | null };
+
+/** `done` messages (N-3, N-4). */
+export function renderDone(view: DoneView): string {
+  switch (view.kind) {
+    case 'marked':
+      return `Marked #${view.item.id} done: ${view.item.task} (${ownerCell(view.item)})\n`;
+    case 'already-cli':
+      return `#${view.id} is already done (via CLI on ${view.doneAt.slice(0, 10)})\n`;
+    case 'already-note':
+      return `#${view.id} is already done (checked in ${view.fileName}, ${view.meetingDate === null ? 'meeting date unknown' : `meeting of ${view.meetingDate}`})\n`;
+  }
+}
 
 /** Report reasons for skipped and ignored entries (functional-spec §1.9). */
 const REASON_TEXT: Readonly<Record<SkipReason | IgnoreReason, string>> = {

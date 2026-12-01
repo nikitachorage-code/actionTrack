@@ -2,6 +2,7 @@
 // (NFR-05, M-8); nothing is ever deleted (I-5).
 import type { DatabaseSync } from 'node:sqlite';
 import { AppError, ExternalError } from '../errors.js';
+import type { StoredItem, StoredOwner } from '../ingest/types.js';
 
 type Row = Record<string, unknown>;
 
@@ -31,6 +32,91 @@ export function inTransaction<T>(db: DatabaseSync, fn: () => T): T {
 /** Full names of every person in the store, in insertion order. */
 export function personNames(db: DatabaseSync): string[] {
   return (db.prepare('SELECT full_name FROM people ORDER BY id').all() as { full_name: string }[]).map((r) => r.full_name);
+}
+
+// ---------------------------------------------------------------------------
+// Reading items (list, done, followup)
+
+/** Sort-date order used throughout (P-5, M-6): dateless meetings count as latest. */
+const LATEST_FIRST = `(COALESCE(m.meeting_date, m.filename_date) IS NULL) DESC,
+  COALESCE(m.meeting_date, m.filename_date) DESC, m.file_name DESC, o.line DESC`;
+
+function readItems(db: DatabaseSync, where: string, params: (string | number | null)[]): StoredItem[] {
+  const items = db.prepare(`SELECT * FROM action_items i WHERE ${where} ORDER BY id`).all(...params) as Row[];
+  const owners = db.prepare(`
+    SELECT o.raw_name, o.resolution, o.candidates, p.full_name
+    FROM item_owners o LEFT JOIN people p ON p.id = o.person_id
+    WHERE o.item_id = ? AND o.role = 'owner' ORDER BY o.position`);
+  const source = db.prepare(`
+    SELECT m.file_name, o.line FROM occurrences o JOIN meetings m ON m.id = o.meeting_id
+    WHERE o.item_id = ? ORDER BY o.present DESC, ${LATEST_FIRST} LIMIT 1`);
+  return items.map((i) => {
+    const id = i['id'] as number;
+    const src = source.get(id) as { file_name: string; line: number } | undefined;
+    return {
+      id,
+      task: i['task'] as string,
+      status: i['status'] as StoredItem['status'],
+      doneSource: i['done_source'] as StoredItem['doneSource'],
+      doneAt: i['done_at'] as string | null,
+      ownerStatus: i['owner_status'] as StoredItem['ownerStatus'],
+      unassignedLabel: i['unassigned_label'] as string | null,
+      dueStatus: i['due_status'] as StoredItem['dueStatus'],
+      dueDate: i['due_date'] as string | null,
+      dueRaw: i['due_raw'] as string | null,
+      owners: (owners.all(id) as Row[]).map((o) => ({
+        rawName: o['raw_name'] as string,
+        fullName: o['full_name'] as string | null,
+        resolution: o['resolution'] as StoredOwner['resolution'],
+        candidates: o['candidates'] === null ? null : (JSON.parse(o['candidates'] as string) as string[]),
+      })),
+      source: src ? `${src.file_name}:${src.line}` : '',
+    };
+  });
+}
+
+export function countItems(db: DatabaseSync): number {
+  return (db.prepare('SELECT count(*) AS n FROM action_items').get() as { n: number }).n;
+}
+
+/**
+ * Items for `list` (L-1, L-2): open only unless `includeDone`; with `ownerFullName`,
+ * only items where that person is a resolved owner (BR-14). Ordered by ID.
+ */
+export function queryItems(db: DatabaseSync, filter: { includeDone: boolean; ownerFullName: string | null }): StoredItem[] {
+  return readItems(
+    db,
+    `(? = 1 OR status = 'open') AND (? IS NULL OR EXISTS (
+       SELECT 1 FROM item_owners o JOIN people p ON p.id = o.person_id
+       WHERE o.item_id = i.id AND o.role = 'owner' AND o.resolution = 'resolved' AND p.full_name = ?))`,
+    [filter.includeDone ? 1 : 0, filter.ownerFullName, filter.ownerFullName],
+  );
+}
+
+export function getItem(db: DatabaseSync, id: number): StoredItem | null {
+  return readItems(db, 'id = ?', [id])[0] ?? null;
+}
+
+/** The first checked occurrence of an item in processing order, for N-4's message. */
+export function firstCheckedOccurrence(db: DatabaseSync, itemId: number): { fileName: string; meetingDate: string | null } | null {
+  const row = db
+    .prepare(`
+      SELECT m.file_name, m.meeting_date FROM occurrences o JOIN meetings m ON m.id = o.meeting_id
+      WHERE o.item_id = ? AND o.checked = 1
+      ORDER BY (COALESCE(m.meeting_date, m.filename_date) IS NULL), COALESCE(m.meeting_date, m.filename_date), m.file_name, o.line
+      LIMIT 1`)
+    .get(itemId) as { file_name: string; meeting_date: string | null } | undefined;
+  return row ? { fileName: row.file_name, meetingDate: row.meeting_date } : null;
+}
+
+/** N-3: marks an open item done via the CLI. Returns false if it was not open. */
+export function markDoneByCli(db: DatabaseSync, id: number, now: string): boolean {
+  return inTransaction(db, () => {
+    const r = db
+      .prepare("UPDATE action_items SET status = 'done', done_source = 'cli', done_at = ?, updated_at = ? WHERE id = ? AND status = 'open'")
+      .run(now, now, id);
+    return Number(r.changes) === 1;
+  });
 }
 
 // ---------------------------------------------------------------------------

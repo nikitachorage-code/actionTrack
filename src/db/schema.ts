@@ -123,6 +123,11 @@ export function storePath(home: string): string {
   return join(home, 'actiontrack.db');
 }
 
+/** True when a store file exists in `home` (nothing is opened or created). */
+export function storeExists(home: string): boolean {
+  return existsSync(storePath(home));
+}
+
 function storeError(path: string, err: unknown): ExternalError {
   const detail = err instanceof Error ? err.message : String(err);
   return new ExternalError(
