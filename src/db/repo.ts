@@ -120,6 +120,116 @@ export function markDoneByCli(db: DatabaseSync, id: number, now: string): boolea
 }
 
 // ---------------------------------------------------------------------------
+// Follow-up drafts (gmail-integration §7, data-model §7 draft state machine)
+
+/** Present occurrences of an item, oldest first, with their meeting (gmail-integration §6 `From:` lines). */
+export function itemSources(
+  db: DatabaseSync,
+  itemId: number,
+): { title: string; meetingDate: string | null; fileName: string; line: number }[] {
+  const rows = db
+    .prepare(`
+      SELECT m.title, m.meeting_date, m.file_name, o.line FROM occurrences o JOIN meetings m ON m.id = o.meeting_id
+      WHERE o.item_id = ? AND o.present = 1
+      ORDER BY (COALESCE(m.meeting_date, m.filename_date) IS NULL), COALESCE(m.meeting_date, m.filename_date), m.file_name, o.line`)
+    .all(itemId) as { title: string; meeting_date: string | null; file_name: string; line: number }[];
+  return rows.map((r) => ({ title: r.title, meetingDate: r.meeting_date, fileName: r.file_name, line: r.line }));
+}
+
+export function personIdByName(db: DatabaseSync, fullName: string): number | null {
+  return (db.prepare('SELECT id FROM people WHERE full_name = ?').get(fullName) as { id: number } | undefined)?.id ?? null;
+}
+
+export interface DraftRecord {
+  readonly id: number;
+  readonly snapshotHash: string;
+  readonly gmailDraftId: string | null;
+  readonly itemCount: number;
+  readonly requestedAt: string;
+  readonly confirmedAt: string | null;
+}
+
+function draftIn(db: DatabaseSync, personId: number, state: 'pending' | 'created'): DraftRecord | null {
+  const row = db.prepare('SELECT * FROM followup_drafts WHERE person_id = ? AND state = ?').get(personId, state) as Row | undefined;
+  if (!row) return null;
+  return {
+    id: row['id'] as number,
+    snapshotHash: row['snapshot_hash'] as string,
+    gmailDraftId: row['gmail_draft_id'] as string | null,
+    itemCount: (JSON.parse(row['item_ids'] as string) as unknown[]).length,
+    requestedAt: row['requested_at'] as string,
+    confirmedAt: row['confirmed_at'] as string | null,
+  };
+}
+
+/** The person's unconfirmed draft request, if any (at most one: unique index). */
+export function pendingDraft(db: DatabaseSync, personId: number): DraftRecord | null {
+  return draftIn(db, personId, 'pending');
+}
+
+/** The person's live (created, not superseded) draft, if any (at most one: unique index). */
+export function liveDraft(db: DatabaseSync, personId: number): DraftRecord | null {
+  return draftIn(db, personId, 'created');
+}
+
+/**
+ * F-8 step 1: records the request as `pending` and commits it before Gmail is
+ * contacted. With `abandonPendingId` (--force), that earlier pending row
+ * becomes `abandoned` in the same transaction.
+ */
+export function recordDraftRequest(
+  db: DatabaseSync,
+  draft: {
+    personId: number;
+    recipient: string;
+    subject: string;
+    snapshotHash: string;
+    itemIds: readonly number[];
+    abandonPendingId: number | null;
+  },
+  now: string,
+): number {
+  return inTransaction(db, () => {
+    if (draft.abandonPendingId !== null) {
+      db.prepare("UPDATE followup_drafts SET state = 'abandoned' WHERE id = ? AND state = 'pending'").run(draft.abandonPendingId);
+    }
+    const r = db
+      .prepare(`
+        INSERT INTO followup_drafts (person_id, recipient, subject, snapshot_hash, item_ids, state, requested_at)
+        VALUES (?, ?, ?, ?, ?, 'pending', ?)`)
+      .run(draft.personId, draft.recipient, draft.subject, draft.snapshotHash, JSON.stringify(draft.itemIds), now);
+    return Number(r.lastInsertRowid);
+  });
+}
+
+/**
+ * After a *definite* Gmail failure the draft provably does not exist, so its
+ * pending row is removed. This is the only DELETE in the codebase (I-5).
+ */
+export function deletePendingDraft(db: DatabaseSync, id: number): void {
+  inTransaction(db, () => {
+    db.prepare("DELETE FROM followup_drafts WHERE id = ? AND state = 'pending'").run(id);
+  });
+}
+
+/**
+ * F-8 step 3: in one transaction the person's previous live draft becomes
+ * `superseded` and the pending row becomes `created` with Gmail's draft ID.
+ * Returns the superseded draft, if there was one.
+ */
+export function confirmDraft(db: DatabaseSync, id: number, personId: number, gmailDraftId: string, now: string): DraftRecord | null {
+  return inTransaction(db, () => {
+    const previous = liveDraft(db, personId);
+    if (previous) db.prepare("UPDATE followup_drafts SET state = 'superseded' WHERE id = ?").run(previous.id);
+    const r = db
+      .prepare("UPDATE followup_drafts SET state = 'created', gmail_draft_id = ?, confirmed_at = ? WHERE id = ? AND state = 'pending'")
+      .run(gmailDraftId, now, id);
+    if (Number(r.changes) !== 1) throw new Error(`draft request ${id} is no longer pending`);
+    return previous;
+  });
+}
+
+// ---------------------------------------------------------------------------
 // Ingest
 
 export interface PersonUpsert {

@@ -4,27 +4,13 @@ import { countItems, personNames, queryItems } from '../db/repo.js';
 import { openStore } from '../db/schema.js';
 import type { Deps } from '../deps.js';
 import { UserError } from '../errors.js';
-import { isOverdue } from '../ingest/dates.js';
+import { compareByDue, isOverdue } from '../ingest/dates.js';
 import { buildRoster, lookupName } from '../ingest/owners.js';
-import type { StoredItem } from '../ingest/types.js';
 import type { ListView } from '../render.js';
 
 export interface ListInput {
   readonly all: boolean;
   readonly owner: string | undefined;
-}
-
-function dueRank(i: StoredItem): number {
-  return i.dueStatus === 'resolved' ? 0 : i.dueStatus === 'unknown' ? 1 : 2;
-}
-
-/** L-3: resolved due dates ascending, then unknown, then none; ties by ID. */
-export function byDue(a: StoredItem, b: StoredItem): number {
-  const ra = dueRank(a);
-  const rb = dueRank(b);
-  if (ra !== rb) return ra - rb;
-  if (ra === 0 && a.dueDate !== b.dueDate) return (a.dueDate ?? '') < (b.dueDate ?? '') ? -1 : 1;
-  return a.id - b.id;
 }
 
 /**
@@ -63,7 +49,7 @@ export async function listCommand(input: ListInput, deps: Deps): Promise<ListVie
         : resolvePerson(personNames(db), input.owner, home, (example) => `use the full name, e.g. --owner "${example}"`);
     const today = deps.today();
     const rows = queryItems(db, { includeDone: input.all, ownerFullName })
-      .toSorted(byDue)
+      .toSorted(compareByDue)
       .map((item) => ({ ...item, overdue: isOverdue(item, today) }));
     if (rows.length === 0) return { kind: 'no-match' };
 

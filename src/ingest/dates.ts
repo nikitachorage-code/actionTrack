@@ -332,3 +332,19 @@ export function resolveDue(phrase: DuePhrase, meeting: string | null): DueResolu
 export function isOverdue(item: { readonly status: string; readonly dueStatus: string; readonly dueDate: string | null }, today: string): boolean {
   return item.status === 'open' && item.dueStatus === 'resolved' && item.dueDate !== null && item.dueDate < today;
 }
+
+function dueRank(dueStatus: string): number {
+  return dueStatus === 'resolved' ? 0 : dueStatus === 'unknown' ? 1 : 2;
+}
+
+/** L-3 order, shared by `list` and follow-up emails: resolved dues ascending, then unknown, then none; ties by ID. */
+export function compareByDue(
+  a: { readonly id: number; readonly dueStatus: string; readonly dueDate: string | null },
+  b: { readonly id: number; readonly dueStatus: string; readonly dueDate: string | null },
+): number {
+  const ra = dueRank(a.dueStatus);
+  const rb = dueRank(b.dueStatus);
+  if (ra !== rb) return ra - rb;
+  if (ra === 0 && a.dueDate !== b.dueDate) return (a.dueDate ?? '') < (b.dueDate ?? '') ? -1 : 1;
+  return a.id - b.id;
+}

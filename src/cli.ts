@@ -7,7 +7,7 @@ import { ingestCommand } from './commands/ingest.js';
 import { listCommand } from './commands/list.js';
 import type { Deps } from './deps.js';
 import { AppError, UserError, type ExitCode } from './errors.js';
-import { renderDone, renderIngestReport, renderList } from './render.js';
+import { renderDone, renderFollowup, renderIngestReport, renderList } from './render.js';
 
 /** Kept in sync with package.json "version" (checked by tests/unit/runtime.test.ts). */
 export const VERSION = '0.1.0';
@@ -115,7 +115,7 @@ function buildProgram(deps: Deps, usage: UsageContext): Command {
     .option('--dry-run', 'show the draft without contacting Gmail')
     .option('--force', 'create a draft even if an identical one exists or a previous attempt is unconfirmed')
     .action(async (owner: string, opts: { dryRun?: boolean; force?: boolean }) => {
-      await followupCommand({ owner, dryRun: opts.dryRun === true, force: opts.force === true }, deps);
+      deps.stdout.write(renderFollowup(await followupCommand({ owner, dryRun: opts.dryRun === true, force: opts.force === true }, deps)));
     });
 
   return program;

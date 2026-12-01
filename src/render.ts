@@ -4,7 +4,8 @@ import type { IgnoreReason, IngestReport, LocatedWarning, ReportWarning, SkipRea
 // ---------------------------------------------------------------------------
 // Items (list, done)
 
-function ownerToken(o: StoredOwner): string {
+/** One owner token: `Name`, `raw? (A|B)` (ambiguous) or `raw?` (unknown). */
+export function ownerToken(o: StoredOwner): string {
   if (o.resolution === 'resolved') return o.fullName ?? o.rawName;
   if (o.resolution === 'ambiguous') return `${o.rawName}? (${(o.candidates ?? []).join('|')})`;
   return `${o.rawName}?`;
@@ -50,6 +51,48 @@ export function renderList(view: ListView): string {
   const f = view.footer;
   const footer = `${f.open} open · ${f.overdue} overdue · ${f.notSet + f.unknown} without due date (${f.notSet} not set, ${f.unknown} unknown)${f.done === null ? '' : ` · ${f.done} done`}`;
   return `${[...lines, footer].join('\n')}\n`;
+}
+
+export type FollowupView =
+  | { readonly kind: 'nothing'; readonly name: string }
+  | { readonly kind: 'dry-run'; readonly to: string; readonly subject: string; readonly body: string }
+  | { readonly kind: 'unchanged'; readonly name: string; readonly count: number; readonly draftId: string; readonly createdAt: string }
+  | {
+      readonly kind: 'created';
+      readonly name: string;
+      readonly to: string;
+      readonly count: number;
+      readonly draftId: string;
+      readonly superseded: { readonly draftId: string; readonly createdAt: string } | null;
+    };
+
+const items = (n: number) => `${n} open item${n === 1 ? '' : 's'}`;
+
+/** `followup` output (cli-interface §3.4). Every success after creating a draft says it was NOT sent (S-8). */
+export function renderFollowup(view: FollowupView): string {
+  switch (view.kind) {
+    case 'nothing':
+      return `Nothing to follow up: ${view.name} has no open action items.\n`;
+    case 'dry-run':
+      return `To:      ${view.to}\nSubject: ${view.subject}\n\n${view.body}\n(dry run — no draft created)\n`;
+    case 'unchanged':
+      return (
+        `A draft with the same ${view.count} items already exists for ${view.name} (draft ${view.draftId}, created ${view.createdAt.slice(0, 10)}).\n` +
+        'Nothing to do. Use --force to create another.\n'
+      );
+    case 'created': {
+      const out = [
+        `Draft created in Gmail for ${view.name} <${view.to}>: ${items(view.count)}`,
+        `Draft ID: ${view.draftId}   It has NOT been sent; review and send it from Gmail Drafts.`,
+      ];
+      if (view.superseded !== null) {
+        out.push(
+          `Previous draft ${view.superseded.draftId} (${view.superseded.createdAt.slice(0, 10)}) is now out of date; delete it from Gmail Drafts if not needed.`,
+        );
+      }
+      return `${out.join('\n')}\n`;
+    }
+  }
 }
 
 export type DoneView =

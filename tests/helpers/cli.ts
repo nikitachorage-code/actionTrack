@@ -2,6 +2,7 @@
 import { run } from '../../src/cli.js';
 import type { Deps } from '../../src/deps.js';
 import type { ExitCode } from '../../src/errors.js';
+import type { DraftGatewayFactory } from '../../src/followup/gateway.js';
 
 /** Default injected "today" for every test (acceptance-criteria §1). */
 export const DEFAULT_TODAY = '2026-12-01';
@@ -16,6 +17,7 @@ export interface TestDepsOptions {
   env?: Record<string, string | undefined>;
   today?: string;
   now?: string;
+  createDraftGateway?: DraftGatewayFactory;
 }
 
 export function testDeps(options: TestDepsOptions = {}): CapturedDeps {
@@ -29,6 +31,12 @@ export function testDeps(options: TestDepsOptions = {}): CapturedDeps {
     now: () => now,
     stdout: { write: (text) => void out.push(text) },
     stderr: { write: (text) => void err.push(text) },
+    // Gmail is never reachable unless a test supplies a fake (CLAUDE.md testing rules).
+    createDraftGateway:
+      options.createDraftGateway ??
+      (() => {
+        throw new Error('this test did not expect a Gmail gateway to be created');
+      }),
     out,
     err,
   };

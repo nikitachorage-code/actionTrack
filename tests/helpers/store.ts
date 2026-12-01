@@ -2,6 +2,7 @@
 import { copyFileSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
+import type { DraftGatewayFactory } from '../../src/followup/gateway.js';
 import { runCli, testDeps, type CliResult } from './cli.js';
 import { REPO_ROOT } from './sourceTree.js';
 import { makeTempDir } from './tempDir.js';
@@ -15,8 +16,20 @@ export function makeHome(withPeople = true): string {
   return home;
 }
 
-export function runIn(home: string, args: readonly string[], today?: string): Promise<CliResult> {
-  return runCli(args, testDeps({ env: { ACTIONTRACK_HOME: home }, ...(today === undefined ? {} : { today }) }));
+export function runIn(
+  home: string,
+  args: readonly string[],
+  today?: string,
+  createDraftGateway?: DraftGatewayFactory,
+): Promise<CliResult> {
+  return runCli(
+    args,
+    testDeps({
+      env: { ACTIONTRACK_HOME: home },
+      ...(today === undefined ? {} : { today }),
+      ...(createDraftGateway === undefined ? {} : { createDraftGateway }),
+    }),
+  );
 }
 
 export function dbPath(home: string): string {

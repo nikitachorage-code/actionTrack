@@ -48,3 +48,22 @@ export class ExternalError extends AppError<ExternalErrorCode> {
   override readonly name = 'ExternalError';
   readonly exit = 2 as const;
 }
+
+export type GmailErrorCode = 'E_GMAIL_CONFIG' | 'E_GMAIL_UNAVAILABLE' | 'E_GMAIL_TOOL' | 'E_GMAIL_TIMEOUT';
+
+/**
+ * A failure of the Gmail draft integration (gmail-integration §8). `outcome`
+ * says whether a draft can exist: `definite` = it certainly does not;
+ * `indeterminate` = the request may have reached Gmail.
+ */
+export class GmailError extends AppError<GmailErrorCode> {
+  override readonly name = 'GmailError';
+  readonly exit: 1 | 2;
+  readonly outcome: 'definite' | 'indeterminate';
+
+  constructor(code: GmailErrorCode, message: string, outcome: 'definite' | 'indeterminate', hint?: string, cause?: unknown) {
+    super(code, message, hint, cause);
+    this.exit = code === 'E_GMAIL_CONFIG' ? 1 : 2;
+    this.outcome = outcome;
+  }
+}
