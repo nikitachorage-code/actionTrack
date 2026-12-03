@@ -1,0 +1,470 @@
+
+> actiontrack/
+  │
+  ├── CLAUDE.md
+  ├── specs/
+  ├── .claude/
+  │   └── skills/
+  │       ├── spec-review/
+  │       │   └── SKILL.md
+  │       ├── meeting-note-parser/
+  │       │   └── SKILL.md
+  │       └── test-coverage-review/
+  │           └── SKILL.md
+  Phase 3: Create CLAUDE.md
+  Create a root-level CLAUDE.md for the actiontrack project.
+  Use the approved specifications as the source of truth.
+  The file should contain:
+  Project overview
+
+  - What actiontrack does.
+  - Its primary users and purpose.
+  - Supported CLI commands.
+
+  Technology stack
+
+  - Approved language, frameworks, libraries, database and testing tools.
+
+  Architecture guidelines
+
+  - Module responsibilities.
+  - Separation of business logic from CLI and external integrations.
+  - Data persistence guidelines.
+  - Gmail integration boundaries.
+
+  Development rules
+
+  - Follow the specifications in specs/.
+  - Do not implement features outside the approved scope.
+  - Do not make assumptions when requirements are ambiguous.
+  - Keep changes minimal and focused.
+  - Avoid unnecessary dependencies and abstractions.
+  - Use TypeScript strict mode.
+  - Validate external inputs.
+  - Handle errors gracefully.
+  - Never log sensitive Gmail credentials or tokens.
+
+  Testing rules
+
+  - Write tests for new functionality.
+  - Use Vitest.
+  - Cover positive, negative and edge-case scenarios.
+  - Never modify tests simply to make failing code pass.
+  - Run relevant tests after each implementation task.
+
+  Gmail safety rules
+
+  - Gmail integration is draft-only.
+  - Never call Gmail send, reply-send, or any equivalent sending operation.
+  - Never send an email without authorization.
+  - Require review before a draft is used.
+
+  Workflow
+
+  - Read relevant specifications before coding.
+  - Follow the approved implementation plan.
+  - Work on one task at a time.
+  - Report files changed and tests executed.
+  - Update documentation when behavior changes.
+
+  Keep CLAUDE.md concise and avoid duplicating the full specification
+  documents.
+  After creating it, explain the purpose of each section and verify that its
+  instructions do not conflict with the specifications.
+
+  Read 6 files, called ccd_turn, ran 4 shell commands (ctrl+o to expand)
+
+● Specs read; writing the new CLAUDE.md now (replacing the Phase 2 version),
+  then cross-checking it against the specs.
+
+● Write(C:\workspace\New folder\actiontrack\CLAUDE.md)
+  ⎿  Added 72 lines, removed 34 lines
+       1  # actiontrack — guidance for Claude
+       2 
+       3 -`actiontrack` is a Node/TypeScript CLI that ingests Markdown me
+         -eting notes, tracks the action items in them, and creates **Gma
+         -il drafts** to follow up with owners.                          
+       3 +## Project overview                                            
+       4 +`actiontrack` is a local, single-user Node/TypeScript CLI. It r
+         +eads a folder of Markdown meeting notes, extracts the action it
+         +ems into one de-duplicated list that traces back to the notes, 
+         +lets the user mark items done, and prepares **Gmail drafts** (n
+         +ever sent) to follow up with owners. The user is someone who ru
+         +ns recurring meetings and wants their action items tracked with
+         +out hand-maintained lists.                                     
+       5 
+       5 -## Project status                                              
+       6 -Spec-driven, approval-gated phases: **1 Discovery (approved) → 
+         -2 Specification (approved 2026-12-01) → 3 Implementation (not s
+         -tarted)**.                                                     
+       7 -Do not start the next phase, or write application code, until t
+         -he user approves the current one.                              
+       6 +| Command | Purpose |                                          
+       7 +|---|---|                                                      
+       8 +| `actiontrack ingest <folder>` | Parse top-level `*.md` notes 
+         +and add or merge their action items |                          
+       9 +| `actiontrack list [--all] [--owner <name>]` | Show items (ope
+         +n by default), sorted by due date |                            
+      10 +| `actiontrack done <id>` | Mark an item complete (sticky) |   
+      11 +| `actiontrack followup <owner> [--dry-run] [--force]` | Create
+         + one Gmail draft listing the owner's open items |              
+      12 
+      13 +Nothing else is in scope (requirements §2.2): no `undo`/`edit`/
+         +`delete`/`reopen`, no recursion, no non-Markdown input, no cale
+         +ndar, no fuzzy matching.                                       
+      14 +                                                               
+      15 +**Status:** specs approved 2026-12-01. Implementation has not s
+         +tarted and begins only once the user approves an implementation
+         + plan.                                                         
+      16 +                                                               
+      17  ## Source of truth
+      10 -`specs/` is normative. If code and specs disagree, the specs wi
+         -n; raise the conflict instead of silently diverging.           
+      18 +`specs/` is normative. If code and specs disagree, the specs wi
+         +n: raise the conflict, don't silently diverge. Read the relevan
+         +t spec before every task; this file only summarises.           
+      19 
+      20  | File | Use it for |
+      21  |---|---|
+      14 -| `specs/requirements.md` | FR/NFR/BR IDs, scope, decision log 
+         -(all approved) |                                               
+      15 -| `specs/functional-spec.md` | Exact parsing, owner and date ru
+         -les (P-, X-, T-, D-, O-, M-), command behaviour, edge cases E01
+         -–E48 |                                                         
+      16 -| `specs/data-model.md` | SQLite schema v1, constraints, de-dup
+         -lication key |                                                 
+      17 -| `specs/architecture.md` | Module layout and the dependency ru
+         -les between modules |                                          
+      18 -| `specs/cli-interface.md` | Exact console output, error codes,
+         - exit codes |                                                  
+      22 +| `specs/requirements.md` | FR/NFR/BR/C/A IDs, scope, decision 
+         +log §7 (settled; don't re-ask) |                               
+      23 +| `specs/functional-spec.md` | Parsing, owner, date and merge r
+         +ules (P-, X-, T-, D-, O-, M-), edge cases E01–E48 |            
+      24 +| `specs/data-model.md` | SQLite schema v1, constraints, de-dup
+         +lication key, `people.json` |                                  
+      25 +| `specs/architecture.md` | Modules, dependency rules, error cl
+         +asses, test layers |                                           
+      26 +| `specs/cli-interface.md` | Exact output, error codes, exit co
+         +des |                                                          
+      27  | `specs/gmail-integration.md` | MCP draft-only integration, le
+          dger, failure handling |
+      28  | `specs/acceptance-criteria.md` | Golden expectations for `not
+          es/` and every test scenario |
+      29 
+      22 -## Hard rules (never break)                                    
+      23 -1. **Never send email.** Only the configured MCP draft tool may
+         - be called. No send, reply, forward or schedule code, flags or 
+         -dependencies (gmail-integration §2).                           
+      24 -2. **Never modify anything in `notes/`.** These are the golden 
+         -fixtures (36 files, byte-identical to the supplied notes, inclu
+         -ding the deliberately broken ones).                            
+      25 -3. Relative due dates resolve against the **meeting date**. Nev
+         -er guess an unresolvable date; store it as `unknown` with the r
+         -aw text.                                                       
+      26 -4. Never auto-assign an ambiguous owner. Two Priyas and two Rah
+         -uls exist in the fixtures.                                     
+      27 -5. Every action item must trace back to source `file:line` + ra
+         -w text.                                                        
+      28 -6. No secrets (OAuth tokens, `people.json` emails, `gmail-mcp.j
+         -son` env) in the repo, logs or test output.                    
+      30 +## Technology stack                                            
+      31 +- Node.js ≥ 24, TypeScript `strict`, ESM; `tsc` → `dist/`, bin 
+         +`dist/bin.js`.                                                 
+      32 +- Runtime deps (architecture §3), and no others without approva
+         +l: `commander`, `unified` + `remark-parse` + `remark-gfm` + `re
+         +mark-frontmatter`, `yaml`, `zod`, `@modelcontextprotocol/sdk`. 
+      33 +- Store: built-in `node:sqlite` (P2-2). No date library (UTC ca
+         +lendar-date helpers only).                                     
+      34 +- Dev: `typescript`, `vitest`, `oxlint`, `@types/node`.        
+      35 
+      30 -## Conventions                                                 
+      31 -- Node ≥ 24, ESM, TypeScript `strict`. Use `node:sqlite` for th
+         -e store (P2-2); suppress only its ExperimentalWarning in `bin.t
+         -s`.                                                            
+      32 -- Keep modules as listed in architecture §2. Parsing/date/owner
+         -/compose code is pure: no `fs`, DB, MCP or `Date.now()`.       
+      33 -- No abstractions beyond those in the specs. The only interface
+         - is `DraftGateway`.                                            
+      34 -- Tests: `vitest`; fixtures come from `notes/`; Gmail is always
+         - faked (`FakeDraftGateway` or the stub MCP server).            
+      35 -- Lint: `oxlint`.                                              
+      36 -                                                               
+      37 -## Layout                                                      
+      36  ```
+      39 -notes/   golden fixture notes (read-only)                      
+      40 -specs/   specifications                                        
+      41 -src/     application code (Phase 3)                            
+      42 -tests/   unit / integration / safety tests (Phase 3)           
+      43 -```                                                            
+      44 -                                                               
+      45 -## Commands (from Phase 3)                                     
+      46 -```                                                            
+      47 -npm run build     # tsc → dist/                                
+      37 +npm run build     # tsc                                        
+      38  npm test          # vitest run
+      39  npm run lint      # oxlint
+      40  ```
+      41 +                                                               
+      42 +## Architecture guidelines                                     
+      43 +Layout and allowed imports are fixed by architecture §2. In sho
+         +rt:                                                            
+      44 +- **Pure core** — `ingest/parseNote|parseAction|dates|owners|de
+         +dupKey`, `followup/compose`, `render`: no `fs`, `node:sqlite`, 
+         +MCP SDK or `Date.now()`.                                       
+      45 +- **One edge per concern** — files: `ingest/scan.ts`; database:
+         + `db/repo.ts` (all SQL, nowhere else); Gmail: `followup/gateway
+         +.ts` (the only MCP code); console: `cli.ts`.                   
+      46 +- **Commands** (`commands/*`) orchestrate pure code and edges; 
+         +no direct SQL or MCP calls. `cli.ts`/`bin.ts` hold no business 
+         +logic.                                                         
+      47 +- The only interface is `DraftGateway`. No repositories, contai
+         +ners, event buses or plugins (NFR-14).                         
+      48 +                                                               
+      49 +**Persistence**                                                
+      50 +- Store and config live in `ACTIONTRACK_HOME` (default `~/.acti
+         +ontrack`): `actiontrack.db`, `people.json`, `gmail-mcp.json`. N
+         +ever in the repo.                                              
+      51 +- Every write path is one transaction; constraints are enforced
+         + by the DB (data-model §7). IDs are never renumbered or reused.
+      52 +- Emails are never stored in the DB; they are read from `people
+         +.json` at follow-up time.                                      
+      53 +                                                               
+      54 +**Gmail boundary**                                             
+      55 +- The CLI is an MCP client over stdio to a locally configured G
+         +mail MCP server. It sends only `initialize`, `tools/list` and o
+         +ne `tools/call` to the configured draft tool, and declares no c
+         +lient capabilities.                                            
+      56 +- `gateway.ts` exports only `McpDraftGateway` with one method, 
+         +`createDraft({to, subject, body})`. No generic `callTool` expor
+         +t.                                                             
+      57 +- OAuth and Google credentials belong to the MCP server; action
+         +track never sees them.                                         
+      58 +                                                               
+      59 +## Development rules                                           
+      60 +- Follow `specs/`. Do not build features, flags or commands out
+         +side the approved scope.                                       
+      61 +- When a requirement is ambiguous or missing, stop and ask. Don
+         +'t assume or guess.                                            
+      62 +- Keep changes minimal and focused; no unneeded dependencies or
+         + abstractions.                                                 
+      63 +- TypeScript strict mode; no `any` to silence the compiler.    
+      64 +- Validate external inputs at the edges: CLI arguments in `cli.
+         +ts`, `people.json` and `gmail-mcp.json` with `zod`, MCP tool re
+         +sults in `gateway.ts`. Malformed **notes** are not exceptions: 
+         +they yield warnings or skip reasons (BR-06).                   
+      65 +- Handle errors through `AppError` classes and the codes in cli
+         +-interface §5: user errors exit 1, external/internal errors exi
+         +t 2, one line plus a hint, stack traces only with `ACTIONTRACK_
+         +DEBUG=1`.                                                      
+      66 +- Never log, print or store secrets: OAuth tokens, `gmail-mcp.j
+         +son` `env` values, MCP server stderr (debug only), or email bod
+         +ies in errors.                                                 
+      67 +- Never modify `notes/`: they are byte-identical golden fixture
+         +s (including the deliberately broken ones).                    
+      68 +- Resolve relative dates against the meeting date; never guess 
+         +a date or auto-assign an ambiguous owner (BR-01…BR-04).        
+      69 +                                                               
+      70 +## Testing rules                                               
+      71 +- Every new behaviour gets tests, written with Vitest, covering
+         + positive, negative and edge cases. Use the IDs in acceptance-c
+         +riteria.                                                       
+      72 +- Fixtures come from `notes/`; each test uses a temporary `ACTI
+         +ONTRACK_HOME` and an injected "today" (2026-12-01 by default). 
+      73 +- Gmail is always faked (`FakeDraftGateway` or the in-repo stub
+         + MCP server). Never call the real Gmail in tests.              
+      74 +- Never weaken, skip or edit a test just to make failing code p
+         +ass. If a test seems wrong, raise it.                          
+      75 +- After each task, run the relevant tests (and `build`/`lint` w
+         +hen touched) and report the results.                           
+      76 +                                                               
+      77 +## Gmail safety rules (gmail-integration §2)                   
+      78 +- Gmail integration is **draft-only**. There is no exception, f
+         +lag, config or environment variable that enables sending, and n
+         +o user authorisation changes that.                             
+      79 +- Never call or add any send, reply, forward or schedule operat
+         +ion (Gmail API, SMTP, `mailto:`, `nodemailer` or MCP tool). Dra
+         +ft tool names and schemas that look send-capable are rejected (
+         +`E_GMAIL_CONFIG`).                                             
+      80 +- Recipients come only from `people.json`; exactly one `To`, no
+         + CC/BCC, no discussion text from notes.                        
+      81 +- A draft is only a proposal: the user reviews it in Gmail and 
+         +sends it themselves. Every success message says it has **NOT be
+         +en sent**. Use `--dry-run` to review content before a draft is 
+         +created.                                                       
+      82 +                                                               
+      83 +## Workflow                                                    
+      84 +1. Read the relevant specs before coding.                      
+      85 +2. Follow the approved implementation plan; if there is none, d
+         +on't start coding.                                             
+      86 +3. Work on one task at a time.                                 
+      87 +4. After each task, report the files changed and the tests run 
+         +(with results).                                                
+      88 +5. If behaviour changes, update the affected docs (specs only w
+         +ith user approval).                                            
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● Specs don't describe the user beyond "single-user, local", so I'll drop my
+  invented persona line.
+
+● Update(C:\workspace\New folder\actiontrack\CLAUDE.md)
+  ⎿  Added 1 line, removed 1 line
+      1  # actiontrack — guidance for Claude
+      2 
+      3  ## Project overview
+      4 -`actiontrack` is a local, single-user Node/TypeScript CLI. It re
+        -ads a folder of Markdown meeting notes, extracts the action item
+        -s into one de-duplicated list that traces back to the notes, let
+        -s the user mark items done, and prepares **Gmail drafts** (never
+        - sent) to follow up with owners. The user is someone who runs re
+        -curring meetings and wants their action items tracked without ha
+        -nd-maintained lists.                                            
+      4 +`actiontrack` is a local, single-user Node/TypeScript CLI. It re
+        +ads a folder of Markdown meeting notes, extracts the action item
+        +s into one de-duplicated list that traces back to the notes, let
+        +s the user mark items done, and prepares **Gmail drafts** (never
+        + sent) to follow up with owners. Its user is one person on their
+        + own machine, working from their own meeting notes and Gmail acc
+        +ount (A-01); the purpose is a traceable, de-duplicated action li
+        +st and safe follow-ups.                                         
+      5 
+      6  | Command | Purpose |
+      7  |---|---|
+
+  Called ccd_turn 2 times (ctrl+o to expand)
+
+● I rewrote C:\workspace\New folder\actiontrack\CLAUDE.md. It replaces the
+  shorter version from the specification phase and is now 88 lines. It's a
+  summary that points into specs/ rather than copying them.
+
+  What each section is for
+
+  Section: Project overview
+  Purpose: What the tool does, who uses it (one person, local, their own notes
+    and Gmail), the four commands with their flags, what's out of scope, and
+    where the project stands.
+  ────────────────────────────────────────
+  Section: Source of truth
+  Purpose: Says specs/ overrides everything and maps each spec file to the
+    questions it answers, so I read the right one before a task.
+  ────────────────────────────────────────
+  Section: Technology stack
+  Purpose: The only approved packages, plus node:sqlite, no date library, and
+    the build/test/lint commands. Adding anything else needs your approval.
+  ────────────────────────────────────────
+  Section: Architecture guidelines
+  Purpose: Parsing and email-composing code does no I/O; files, database,
+    Gmail and console each have exactly one module; commands only coordinate
+    them. Also covers where data is stored (outside the repo),
+    single-transaction writes, and the Gmail limit of one draft-creation call.
+  ────────────────────────────────────────
+  Section: Development rules
+  Purpose: Your list, made specific: which inputs get validated and where, the
+    error codes and exit codes, which secrets must never appear in output, and
+    that notes/ is never modified.
+  ────────────────────────────────────────
+  Section: Testing rules
+  Purpose: Vitest with positive, negative and edge-case tests; a temporary
+    data folder and a fixed "today" for each test; Gmail always faked; never
+    change a test just to make it pass; report test results after each task.
+  ────────────────────────────────────────
+  Section: Gmail safety rules
+  Purpose: Drafts only, with no exception; no way to send, reply, forward or
+    schedule; recipients only from people.json; you review and send every
+    draft yourself in Gmail.
+  ────────────────────────────────────────
+  Section: Workflow
+  Purpose: Read the specs → follow the approved plan → one task at a time →
+    report files changed and tests run → update docs.
+
+  Conflict check against the specs
+
+  I checked every rule against the specs and found no contradictions. Three
+  places needed careful wording:
+
+  - "Never send an email without authorization": as written, this suggests
+    sending is allowed once authorised. gmail-integration.md §2 says sending is
+    never allowed, with no flag, config or exception. The file therefore says no
+    authorisation enables sending.
+  - "Validate external inputs": the specs require bad notes to produce warnings
+    and be skipped, never errors. So strict validation applies to command-line
+    arguments, the two config files and the Gmail server's responses, but not to
+    note contents.
+  - "Update documentation when behaviour changes": the specs are approved and
+    take priority, so the file says spec changes need your approval.
+
+  Things to know
+
+  - No implementation plan exists in the repo yet. The workflow says not to
+    start coding until one is approved, so that's the next thing needed.
+  - Your folder tree includes .claude/skills/ (spec-review, meeting-note-parser,
+    test-coverage-review). This brief only asked for CLAUDE.md, so I didn't
+    create them, and the file doesn't mention them.
+  - Your numbering calls this Phase 3, but requirements.md and my earlier notes
+    call implementation Phase 3. To avoid that clash, the status line says only
+    "specs approved, implementation not started" with no phase numbers.
+  - Two small additions beyond your list: no any to silence the compiler, and
+    the "one test per acceptance-criteria ID" convention from the specs.
+
+> Approve
+
+● Update(~\.claude\projects\C--workspace-New-folder-new\memory\actiontrack-proje
+        ct.md)
+  ⎿  Added 3 lines, removed 2 lines
+       5    node_type: memory
+       6    type: project
+       7    originSessionId: e2817367-f712-4738-b05c-ed38d522be29
+       8 -  modified: 2026-12-01T11:33:49.451Z                           
+       8 +  modified: 2026-12-01T11:35:55.344Z                           
+       9  ---
+      10 
+      11  The user is building `actiontrack`, a Node/TypeScript CLI (inge
+          st/list/done/followup over Markdown meeting notes, with Gmail *
+          *drafts only**, never sends) in phases, each gated on their exp
+          licit approval: discovery → specification → implementation. The
+          y send each phase's brief as a pasted prompt.
+      12 
+      13  - Phase 1 discovery approved 2026-12-01: `C:\Users\nikita.chora
+          ge_codit\Downloads\notes (1)\docs\actiontrack-discovery.md`.
+      14 -- Phase 2 specs approved 2026-12-01 (all decisions P2-1…P2-6): 
+         -project at `C:\workspace\New folder\actiontrack`, with `specs/`
+         - (7 docs, normative), `CLAUDE.md`, and `notes/` (golden fixture
+         -s, byte-identical, `.gitattributes -text`). Git initialised, no
+         - commits yet. Phase 3 (implementation) has not started.        
+      14 +- Phase 2 specs approved 2026-12-01 (all decisions P2-1…P2-6): 
+         +project at `C:\workspace\New folder\actiontrack`, with `specs/`
+         + (7 docs, normative), `CLAUDE.md`, and `notes/` (golden fixture
+         +s, byte-identical, `.gitattributes -text`). Git initialised, no
+         + commits yet.                                                  
+      15 +- The user's "Phase 3" brief was writing root `CLAUDE.md` (not 
+         +implementation); approved 2026-12-01. No implementation plan ex
+         +ists yet, and coding waits for one to be approved. Their target
+         + tree also has `.claude/skills/{spec-review,meeting-note-parser
+         +,test-coverage-review}/SKILL.md`; not created yet, probably a l
+         +ater phase.                                                    
+      16  - Key decisions: Gmail through a local **Gmail MCP server** (th
+          e CLI is an MCP client, calling the draft tool only; this repla
+          ced the Phase 1 REST approval); store in built-in `node:sqlite`
+          ; notes with a missing or unparseable date give unknown relativ
+          e due dates (no filename fallback); emails only from `people.js
+          on`.
+      17 
+      18  **Why:** the user wants sign-off before each phase and no silen
+          t assumptions.
+
+● Update(~\.claude\projects\C--workspace-New-folder-new\memory\MEMORY.md)
+  ⎿  Added 1 line, removed 1 line
+      1 -- [actiontrack project](actiontrack-project.md) — phased, approv
+        -al-gated CLI build; discovery + approved specs locations, key de
+        -cisions                                                         
+      1 +- [actiontrack project](actiontrack-project.md) — phased, approv
+        +al-gated CLI build; discovery + approved specs locations, key de
+        +cisions; CLAUDE.md approved, implementation plan pending        
+
+  Called ccd_turn (ctrl+o to expand)
+
+● Thanks. CLAUDE.md is approved, and I've noted that in my project notes. The
+  project has no implementation plan yet, so I won't start writing code. When
+  you're ready, send the next phase's brief, whether that's the implementation
+  plan or the three skills from your folder tree.

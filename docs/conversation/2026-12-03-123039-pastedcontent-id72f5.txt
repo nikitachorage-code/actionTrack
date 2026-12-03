@@ -1,0 +1,334 @@
+
+> Phase 4: Create Custom Claude Skills
+  Review the actiontrack specifications and identify reusable workflows that
+  would benefit from Claude Skills.
+  Create these skills:
+
+  1. spec-review
+  2. meeting-note-parser
+  3. test-coverage-review
+
+  Store them under .claude/skills/.
+  Each skill must have its own SKILL.md with:
+
+  - YAML frontmatter containing a clear name and description.
+  - Purpose and when to use the skill.
+  - Step-by-step instructions.
+  - Relevant project-specific rules.
+  - Expected outputs.
+  - Validation checklist.
+  - Common mistakes to avoid.
+
+  Requirements:
+  spec-review
+  Ensure implementation and proposed changes comply with approved
+  specifications and acceptance criteria.
+  meeting-note-parser
+  Ensure reliable extraction of meeting metadata and action items, including
+  malformed notes, ambiguous identities, missing owners, missing dates and
+  duplicate detection.
+  test-coverage-review
+  Ensure tests cover business rules, CLI commands, edge cases, error handling
+  and integration boundaries.
+  Do not create unnecessary skills or duplicate CLAUDE.md instructions.
+  Validate the skill directory structure and explain how each skill can be
+  invoked in Claude Code.
+  Do not implement application functionality during this phase.
+
+  Read 1 file, called ccd_turn, ran 1 shell command (ctrl+o to expand)
+
+● The working directory is an unrelated React app; actiontrack lives in a
+  sibling folder per my notes. Checking it.
+
+  Read 8 files, ran 1 shell command (ctrl+o to expand)
+
+● Specs read. The skills belong in the actiontrack project (C:\workspace\New
+  folder\actiontrack); this session's working folder is an unrelated React app.
+  Writing the three skills now.
+
+  Called ccd_turn (ctrl+o to expand)
+
+● Write(C:\workspace\New folder\actiontrack\.claude\skills\spec-review\SKILL.md)
+  ⎿  Wrote 148 lines to C:\workspace\New
+     folder\actiontrack\.claude\skills\spec-review\SKILL.md
+       1 ---
+       2 name: spec-review
+       3 description: Check actiontrack code, diffs, implementation plans
+          or proposed behaviour changes against the approved specs in spe
+         cs/ and the acceptance criteria, and report violations, scope cr
+         eep, spec gaps and doc drift, each with a spec citation. Use bef
+         ore declaring an implementation task done, when reviewing a diff
+          or PR, when evaluating an implementation plan or a proposed cha
+         nge, or when asked whether something matches the spec.
+       4 argument-hint: "[file paths | plan file | description of the cha
+     … +145 lines (~10 KB) (ctrl+o to expand)
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● Write(C:\workspace\New
+       folder\actiontrack\.claude\skills\meeting-note-parser\SKILL.md)
+  ⎿  Wrote 132 lines to C:\workspace\New
+     folder\actiontrack\.claude\skills\meeting-note-parser\SKILL.md
+      1 ---
+      2 name: meeting-note-parser
+      3 description: Trace, rule by rule, what actiontrack must extract f
+        rom a Markdown meeting note — file classification, metadata (titl
+        e, date, attendees), action occurrences, owner and due-date resol
+        ution, warnings, completion and de-duplication — including malfor
+        med or binary files, ambiguous or unknown people, missing owners,
+         missing or unparseable dates and repeated items. Use when implem
+        enting or debugging src/ingest/*, deriving expected values for a
+        fixture or synthetic note, explaining a golden-total or warning m
+     … +130 lines (~11 KB) (ctrl+o to expand)
+
+  Called ccd_turn (ctrl+o to expand)
+
+● Write(C:\workspace\New
+       folder\actiontrack\.claude\skills\test-coverage-review\SKILL.md)
+  ⎿  Wrote 141 lines to C:\workspace\New
+     folder\actiontrack\.claude\skills\test-coverage-review\SKILL.md
+      1 ---
+      2 name: test-coverage-review
+      3 description: Audit actiontrack's Vitest suite against the accepta
+        nce criteria (AC-*), spec rule IDs and edge cases E01–E50 to find
+         untested business rules, CLI commands, options and exit codes, e
+        rror paths, and integration boundaries (file system, node:sqlite
+        store, Gmail MCP gateway, spawned CLI), plus weak or misleading t
+        ests. Use after adding or changing behaviour or tests, before dec
+        laring a task done, when planning which tests to write, or when a
+        sked whether something is well tested.
+     … +138 lines (ctrl+o to expand)
+
+  Called ccd_turn (ctrl+o to expand)
+
+● Now validating structure, frontmatter, required sections, and that every AC ID
+  the skills cite actually exists in the specs.
+
+● Write(C:\Users\NIKITA~1.CHO\AppData\Local\Temp\claude\1a1ba4018007269c\32bf28a
+       f-a243-413c-bc40-be4bca03dc08\scratchpad\validate-skills.mjs)
+  ⎿  Wrote 43 lines to
+     C:\Users\NIKITA~1.CHO\AppData\Local\Temp\claude\1a1ba4018007269c\32bf2
+     8af-a243-413c-bc40-be4bca03dc08\scratchpad\validate-skills.mjs
+       1 import { readFileSync, readdirSync, statSync, existsSync } from
+         'node:fs';
+       2 import { join } from 'node:path';
+       3
+       4 const root = process.argv[2];
+       5 const skillsDir = join(root, '.claude', 'skills');
+       6 const expected = ['meeting-note-parser', 'spec-review', 'test-co
+         verage-review'];
+       7 const sections = ['## Purpose', '## When to use', '## Steps', '#
+         # Expected output', '## Validation checklist', '## Common mistak
+     … +37 lines (~2 KB) (ctrl+o to expand)
+
+  Ran 2 shell commands (ctrl+o to expand)
+
+● Both snippets work (scratch.md is flagged binary, and 2026-09-18 comes out as
+  a Friday, matching the spec). Updating my project notes.
+
+● Update(~\.claude\projects\C--workspace-New-folder-new\memory\actiontrack-proje
+        ct.md)
+  ⎿  Added 2 lines, removed 2 lines
+       5    node_type: memory
+       6    type: project
+       7    originSessionId: e2817367-f712-4738-b05c-ed38d522be29
+       8 -  modified: 2026-12-01T11:35:55.344Z                           
+       8 +  modified: 2026-12-01T11:41:23.419Z                           
+       9  ---
+      10 
+      11  The user is building `actiontrack`, a Node/TypeScript CLI (inge
+          st/list/done/followup over Markdown meeting notes, with Gmail *
+          *drafts only**, never sends) in phases, each gated on their exp
+          licit approval: discovery → specification → implementation. The
+          y send each phase's brief as a pasted prompt.
+      12 
+      13  - Phase 1 discovery approved 2026-12-01: `C:\Users\nikita.chora
+          ge_codit\Downloads\notes (1)\docs\actiontrack-discovery.md`.
+      14  - Phase 2 specs approved 2026-12-01 (all decisions P2-1…P2-6):
+          project at `C:\workspace\New folder\actiontrack`, with `specs/`
+           (7 docs, normative), `CLAUDE.md`, and `notes/` (golden fixture
+          s, byte-identical, `.gitattributes -text`). Git initialised, no
+           commits yet.
+      15 -- The user's "Phase 3" brief was writing root `CLAUDE.md` (not 
+         -implementation); approved 2026-12-01. No implementation plan ex
+         -ists yet, and coding waits for one to be approved. Their target
+         - tree also has `.claude/skills/{spec-review,meeting-note-parser
+         -,test-coverage-review}/SKILL.md`; not created yet, probably a l
+         -ater phase.                                                    
+      15 +- The user's "Phase 3" brief was writing root `CLAUDE.md` (not 
+         +implementation); approved 2026-12-01. No implementation plan ex
+         +ists yet, and coding waits for one to be approved. Phase 4 (202
+         +6-12-01) created `actiontrack/.claude/skills/{spec-review,meeti
+         +ng-note-parser,test-coverage-review}/SKILL.md` (workflow-only, 
+         +cite spec rule IDs, don't restate CLAUDE.md); awaiting user app
+         +roval. This session's cwd (`New folder\new`) is an unrelated Re
+         +act app, so project skills are only discovered in a session ope
+         +ned at the actiontrack folder.                                 
+      16  - Key decisions: Gmail through a local **Gmail MCP server** (th
+          e CLI is an MCP client, calling the draft tool only; this repla
+          ced the Phase 1 REST approval); store in built-in `node:sqlite`
+          ; notes with a missing or unparseable date give unknown relativ
+          e due dates (no filename fallback); emails only from `people.js
+          on`.
+      17 
+      18  **Why:** the user wants sign-off before each phase and no silen
+          t assumptions.
+
+● Update(~\.claude\projects\C--workspace-New-folder-new\memory\MEMORY.md)
+  ⎿  Added 1 line, removed 1 line
+      1 -- [actiontrack project](actiontrack-project.md) — phased, approv
+        -al-gated CLI build; discovery + approved specs locations, key de
+        -cisions; CLAUDE.md approved, implementation plan pending        
+      1 +- [actiontrack project](actiontrack-project.md) — phased, approv
+        +al-gated CLI build; discovery + approved specs locations, key de
+        +cisions; CLAUDE.md approved, Phase 4 skills created, implementat
+        +ion plan pending                                                
+
+  Called ccd_turn (ctrl+o to expand)
+
+● I've created the three Phase 4 skills in the actiontrack project. They passed
+  every structure check. I didn't write any application code or change the
+  specs, CLAUDE.md or notes/, and nothing is committed.
+
+  Where they are: in C:\workspace\New folder\actiontrack\.claude\skills\, not in
+  this session's folder. This session is open in New folder\new, which is a
+  separate React app.
+
+  actiontrack/.claude/skills/
+  ├── spec-review/SKILL.md            (149 lines)
+  ├── meeting-note-parser/SKILL.md    (133 lines)
+  └── test-coverage-review/SKILL.md   (142 lines)
+
+  Each file has frontmatter with name, description, argument-hint and
+  allowed-tools, plus all the sections you asked for. To avoid repeating
+  CLAUDE.md, each skill opens by saying CLAUDE.md already applies. It then gives
+  only its own procedure, citing spec rule IDs rather than restating the rules.
+
+  Skill: spec-review
+  What it does: Checks a diff, files, a plan or a proposed change against
+    specs/. Each finding is labelled VIOLATION, SCOPE, GAP, DRIFT or OK and
+    cites a rule ID.
+  Project-specific content: A table of which spec sections govern each source
+    module, plus the rules easiest to break while still looking right, e.g.
+    using the filename date to resolve dues, quietly assigning an ambiguous
+    owner, a callTool( outside the gateway, or a snapshot hash that includes
+    the date.
+  ────────────────────────────────────────
+  Skill: meeting-note-parser
+  What it does: Works through one note or a folder rule by rule: file type,
+    metadata, extracted actions, owner and due date, warnings and duplicates.
+    Anything the rules don't cover is flagged as a spec gap, not guessed.
+  Project-specific content: Requires stating the list of known people first,
+    since untitled.md gives a different owner without the people file. It
+    includes one-liners to check file bytes and compute weekdays, and a table
+    of the broken and tricky fixture notes.
+  ────────────────────────────────────────
+  Skill: test-coverage-review
+  What it does: Checks every acceptance criterion, rule ID, edge case E01–E50
+    and error code against tests that actually assert the expected result.
+    Each is marked covered, partial, weak or missing, and gaps are ranked by
+    priority.
+  Project-specific content: Checklists for business rules, CLI commands, edge
+    cases, error handling and integration boundaries (files, SQLite, Gmail
+    fake and stub, the built CLI), plus warning signs of weak tests. It won't
+    install a line-coverage tool, because that dependency isn't approved.
+
+  Checks I ran:
+  - Structure: exactly three skill folders, one SKILL.md each, every name
+    matching its folder, descriptions 425–573 characters, all required sections
+    present.
+  - Spec references: every AC ID cited (32 in total) exists in the specs.
+  - Snippets: I ran both shell snippets. scratch.md is detected as binary, and
+    2026-09-18 comes out as Friday, as the spec says.
+
+  How to use them in Claude Code: first open a session at the actiontrack
+  folder. Project skills only load from the folder a session runs in, so they
+  don't work in this one. Then either:
+  - Type the command, e.g. /spec-review src/ingest/dates.ts,
+    /meeting-note-parser notes/untitled.md or /test-coverage-review followup.
+    With no argument, spec-review reviews uncommitted changes and
+    test-coverage-review reviews what those changes touch.
+  - Just ask, e.g. "does this match the spec?", "what would actiontrack extract
+    from this note?" or "is ingest well tested?". Claude picks the skill from
+    its description.
+
+  I left CLAUDE.md alone because you'd already approved it. A short pointer to
+  these skills could go in it later if you want.
+
+> Approve Phase 4
+
+  Called ccd_turn (ctrl+o to expand)
+
+● Update(~\.claude\projects\C--workspace-New-folder-new\memory\actiontrack-proje
+        ct.md)
+  ⎿  Added 2 lines, removed 2 lines
+       5    node_type: memory
+       6    type: project
+       7    originSessionId: e2817367-f712-4738-b05c-ed38d522be29
+       8 -  modified: 2026-12-01T11:41:23.419Z                           
+       8 +  modified: 2026-12-01T11:46:04.745Z                           
+       9  ---
+      10 
+      11  The user is building `actiontrack`, a Node/TypeScript CLI (inge
+          st/list/done/followup over Markdown meeting notes, with Gmail *
+          *drafts only**, never sends) in phases, each gated on their exp
+          licit approval: discovery → specification → implementation. The
+          y send each phase's brief as a pasted prompt.
+      12 
+      13  - Phase 1 discovery approved 2026-12-01: `C:\Users\nikita.chora
+          ge_codit\Downloads\notes (1)\docs\actiontrack-discovery.md`.
+      14  - Phase 2 specs approved 2026-12-01 (all decisions P2-1…P2-6):
+          project at `C:\workspace\New folder\actiontrack`, with `specs/`
+           (7 docs, normative), `CLAUDE.md`, and `notes/` (golden fixture
+          s, byte-identical, `.gitattributes -text`). Git initialised, no
+           commits yet.
+      15 -- The user's "Phase 3" brief was writing root `CLAUDE.md` (not 
+         -implementation); approved 2026-12-01. No implementation plan ex
+         -ists yet, and coding waits for one to be approved. Phase 4 (202
+         -6-12-01) created `actiontrack/.claude/skills/{spec-review,meeti
+         -ng-note-parser,test-coverage-review}/SKILL.md` (workflow-only, 
+         -cite spec rule IDs, don't restate CLAUDE.md); awaiting user app
+         -roval. This session's cwd (`New folder\new`) is an unrelated Re
+         -act app, so project skills are only discovered in a session ope
+         -ned at the actiontrack folder.                                 
+      15 +- The user's "Phase 3" brief was writing root `CLAUDE.md` (not 
+         +implementation); approved 2026-12-01. No implementation plan ex
+         +ists yet, and coding waits for one to be approved. Phase 4 (202
+         +6-12-01) created `actiontrack/.claude/skills/{spec-review,meeti
+         +ng-note-parser,test-coverage-review}/SKILL.md` (workflow-only, 
+         +cite spec rule IDs, don't restate CLAUDE.md); approved 2026-12-
+         +01. CLAUDE.md was not changed to mention them. This session's c
+         +wd (`New folder\new`) is an unrelated React app, so project ski
+         +lls are only discovered in a session opened at the actiontrack 
+         +folder.                                                        
+      16  - Key decisions: Gmail through a local **Gmail MCP server** (th
+          e CLI is an MCP client, calling the draft tool only; this repla
+          ced the Phase 1 REST approval); store in built-in `node:sqlite`
+          ; notes with a missing or unparseable date give unknown relativ
+          e due dates (no filename fallback); emails only from `people.js
+          on`.
+      17 
+      18  **Why:** the user wants sign-off before each phase and no silen
+          t assumptions.
+
+● Update(~\.claude\projects\C--workspace-New-folder-new\memory\MEMORY.md)
+  ⎿  Added 1 line, removed 1 line
+      1 -- [actiontrack project](actiontrack-project.md) — phased, approv
+        -al-gated CLI build; discovery + approved specs locations, key de
+        -cisions; CLAUDE.md approved, Phase 4 skills created, implementat
+        -ion plan pending                                                
+      1 +- [actiontrack project](actiontrack-project.md) — phased, approv
+        +al-gated CLI build; discovery + approved specs locations, key de
+        +cisions; CLAUDE.md approved, Phase 4 skills approved, implementa
+        +tion plan pending                                               
+
+  Called ccd_turn (ctrl+o to expand)
+
+● Phase 4 is approved, and I've updated my project notes to say so. The three
+  skills (spec-review, meeting-note-parser, test-coverage-review) are in
+  actiontrack/.claude/skills/. They aren't committed yet: the repository has no
+  commits so far.
+
+  No coding starts until you approve an implementation plan. Send the next
+  phase's brief when you're ready. To use the skills, open that session at
+  C:\workspace\New folder\actiontrack; Claude Code only loads them from there.

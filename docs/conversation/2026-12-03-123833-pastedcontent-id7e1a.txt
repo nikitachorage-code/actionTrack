@@ -1,0 +1,2041 @@
+
+> Phase 1: Project Discovery and Requirement Analysis
+  I need to build a CLI application called actiontrack based on the provided
+  scenario.
+  Before writing any code, perform a thorough discovery and
+  requirement-analysis phase.
+  Your responsibilities
+
+  1. Inspect the existing repository structure and identify:
+     - Existing project setup and technology stack.
+     - Available dependencies and scripts.
+     - Existing configuration files.
+     - Location of the provided notes/ folder.
+     - Available Gmail MCP configuration or connector instructions.
+  2. Inspect ALL provided Markdown meeting notes.
+     - There are 30+ files.
+     - Some files are long and messy.
+     - Some files are deliberately malformed.
+     - Do not inspect only a sample.
+     - Identify all variations in meeting dates, attendees, action-item
+  formatting, owner names, and due-date expressions.
+  3. Analyze the requirements for all four commands:
+     - actiontrack ingest <folder>
+     - actiontrack list
+     - actiontrack done <id>
+     - actiontrack followup <owner>
+  4. Identify edge cases:
+     - Duplicate action items across meetings.
+     - Missing owners.
+     - Missing due dates.
+     - Multiple people with the same first name.
+     - Invalid or malformed Markdown files.
+     - Relative due dates such as today, tomorrow, Friday, and next week.
+     - Ambiguous dates and owner identities.
+     - Repeated ingestion of the same folder.
+     - Gmail connection failures and duplicate draft creation.
+  5. Identify ambiguities in the requirements. Do not silently make
+  assumptions. Document proposed decisions and ask me to approve important
+  decisions.
+
+  Expected deliverables
+  Create a discovery document containing:
+
+  - Functional requirements.
+  - Non-functional requirements.
+  - Actual meeting-note format variations discovered.
+  - Edge cases and expected behavior.
+  - Business rules.
+  - Open questions and assumptions.
+  - Proposed technology stack.
+  - Proposed architecture.
+  - Acceptance criteria for each command.
+
+  Important constraints
+
+  - Do not implement anything yet.
+  - Do not modify existing files.
+  - Do not create unnecessary abstractions.
+  - Do not assume all meeting notes follow the same format.
+  - Preserve traceability between every action item and its original source
+  file.
+  - Gmail integration must create drafts only. Sending emails is strictly
+  prohibited.
+
+  At the end, provide a concise discovery summary and wait for my approval
+  before moving to specification creation.
+
+  Called ccd_turn, ccd_connectors 2 times, ran 5 shell commands · 1 failed (ctrl+o to expand)
+
+● The working directory is a React/Vite web app rather than an actiontrack
+  project, and there's no notes folder or Gmail access here, so I'm stopping to
+  ask before writing the format-variations section. · summary
+
+● Answered Claude's questions:
+  ⎿  · I couldn't find the meeting-notes folder (30+ Markdown files) anywhere
+     under C:\workspace or your Downloads/Desktop/Documents. Where are the
+     notes? → [User did not answer this question — they sent a message instead.
+     Treat that message as their response; do not re-ask.]
+     · The working directory is an unrelated React + Vite web app. Where should
+     the actiontrack CLI live? → [User did not answer this question — they sent
+     a message instead. Treat that message as their response; do not re-ask.]
+     · A 'claude.ai Gmail' connector exists in your account but isn't enabled in
+     this session. How should the Gmail integration be approached? → [User did
+     not answer this question — they sent a message instead. Treat that message
+     as their response; do not re-ask.]
+
+> @"C:\Users\nikita.chorage_codit\Downloads\notes (1)/"
+  these are the notes
+
+  Called ccd_turn, ran 1 shell command (ctrl+o to expand)
+
+● The notes come to 36 files and about 16 KB in total. I'm reading every one in
+  full, including hidden characters.
+
+  Ran 3 shell commands · 1 failed (ctrl+o to expand)
+
+● I've read all 36 files in full. Next I'm checking a few numbers (weekdays of
+  the meeting dates, item counts, the installed Node version) so the date rules
+  in the document rest on real values.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● I've finished analysing the notes. Now I'm writing the discovery document. It
+  goes in a new docs/ folder next to notes/, not inside it, so a later ingest of
+  notes/ won't pick it up.
+
+  Called ccd_turn (ctrl+o to expand)
+
+● Write(~\Downloads\notes (1)\docs\actiontrack-discovery.md)
+  ⎿  Wrote 464 lines to ~\Downloads\notes (1)\docs\actiontrack-discovery.md
+       1 # actiontrack — Phase 1: Discovery & Requirement Analysis
+       2
+       3 | | |
+       4 |---|---|
+       5 | Status | **Draft — awaiting approval** (no code written) |
+       6 | Date | 2026-12-01 |
+       7 | Inputs inspected | `C:\workspace\New folder\new` (repo), sibli
+         ng folders, `Downloads\notes (1)\notes\` (all 36 files, read in
+         full incl. hidden bytes), session connector list, Claude config
+         |
+     … +457 lines (ctrl+o to expand)
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● Update(~\Downloads\notes (1)\docs\actiontrack-discovery.md)
+  ⎿  Added 1 line, removed 1 line
+      430  - AC-I2 **119 occurrences** extracted (117 checkbox + 1 table
+           + 1 `ACTION:`), 13 of them checked.
+      431  - AC-I3 About **96 items** after merging; the revised-quote it
+           em has owner Priya Nair, 3 occurrences (09-01, 09-08, 09-15) a
+           nd status done.
+      432  - AC-I4 Running `ingest notes/` again produces 0 new items, 0
+           new occurrences, identical IDs, and reports "no changes".
+      433 -- AC-I5 `incident-review` yields exactly one "refund affected 
+          -customers" occurrence (line 15, no due); `security-review` yie
+          -lds exactly 4 items and no "remediate finding"/"hardware token
+          -s" items; `offsite-draft.txt` yields nothing.                 
+      433 +- AC-I5 `incident-review` yields exactly one "refund affected 
+          +customers" occurrence (line 17, no due); `security-review` yie
+          +lds exactly 4 items and no "remediate finding"/"hardware token
+          +s" items; `offsite-draft.txt` yields nothing.                 
+      434  - AC-I6 `q4-offsite` yields 9 items, including the nested Kara
+           n item (due 2026-10-05), Anita's table row (due 2026-10-09) an
+           d Karan's `ACTION:` (due 2026-10-01).
+      435  - AC-I7 Owner resolution: 09-17 "Priya to sign off…" is ambigu
+           ous {Nair, Shah}; 09-29 "Priya S." → Priya Shah; 09-01 "Rahul"
+            → Rahul Mehta; 09-03 "Rahul" → Rahul Verma; `@anita` → Anita
+           Desai; "Anita & Rahul" → Anita Desai + Rahul Mehta; `Someone`/
+           `TBD`/`Everyone`/`Team` → unassigned.
+      436  - AC-I8 Due resolution: 09-01 "by Friday" → 2026-09-04; 09-03
+           "end of next week" → 2026-09-11; 09-14 "end of month" → 2026-0
+           9-30; 09-21 "EOD tomorrow" → 2026-09-22; 10-05 "next Tuesday"
+           → 2026-10-13; 09-30 "mid-October" → 2026-10-15; finance-sync "
+           by 10% — proposal by 2026-10-09" → 2026-10-09; "before cutover
+           " → null with raw kept.
+
+  Called ccd_turn (ctrl+o to expand)
+
+● I've written the discovery document: actiontrack-discovery.md
+  (../docs/actiontrack-discovery.md). It sits in a new docs/ folder next to
+  notes/, so ingest notes/ won't pick it up. I read all 36 note files in full,
+  including hidden characters. No code has been written and no existing file was
+  changed.
+
+  What I found
+
+  The repo
+  - C:\workspace\New folder\new is an unrelated React + Vite web app, with no
+    CLI, no tests and no git.
+  - I propose building actiontrack as a new Node 24 + TypeScript project instead
+    of putting it in that repo.
+
+  Gmail
+  - Your account has a Gmail connector, but it isn't enabled in this session and
+    no project has Gmail settings.
+  - The bigger issue: a standalone CLI can't use that connector, which only
+    Claude can call. followup needs its own access to Gmail.
+  - Gmail has no permission level that only allows drafts. The narrowest one
+    that can create drafts can also send, so "drafts only" has to be enforced in
+    our code and a test.
+
+  What the 36 note files contain
+  - 25 follow the same clean layout.
+  - The rest vary:
+    - Two use a YAML header block, and two write the date in words ("9 September
+      2026").
+    - One has "Date: sometime last week" and one has no attendees line.
+    - untitled.md has no title, date or attendees.
+    - One file is empty, scratch.md is binary junk, and one is a .txt file that
+      says it isn't a meeting note.
+    - One file has Windows line endings, [X] checkboxes and */+ bullets.
+    - The Q4 offsite note puts tasks outside the "Action items" section, in a
+      nested list, a table and an ACTION: line.
+  - Three checkboxes are traps: one in a quote, one in a code block, one in an
+    HTML comment. The notes themselves say these are not agreed actions.
+  - After excluding the traps there are 119 task lines. 18 tasks are repeated
+    across meetings, which brings it down to about 96 distinct tasks.
+  - Two Priyas and two Rahuls. Who attended usually settles which one is meant,
+    but 7 tasks stay ambiguous, and two notes say outright that it's unclear
+    which person was meant.
+  - Due dates come in many forms: Friday, next Tuesday, EOD tomorrow, end of
+    next week, mid-October, Oct 3rd. Some look like dates but aren't deadlines
+    ("from 9 Oct", "by 10%"), and some have no date at all ("before cutover").
+  - No note contains an email address, so followup has nobody to address drafts
+    to until we add a list of people and their emails.
+
+  Decisions I need from you
+
+  The document lists 18 questions with a recommendation for each. These ten
+  block the specification:
+  1. Scenario document: I couldn't find it. Is there one with extra rules?
+  2. Project location: I suggest a new folder, C:\workspace\New
+     folder\actiontrack.
+  3. How the CLI reaches Gmail: I suggest the Gmail API with OAuth, limited in
+     code to creating drafts, rather than connecting to a Gmail MCP server.
+  4. Email addresses: come from a people.json file you maintain.
+  5. Relative dates ("by Friday") are worked out from the meeting date, not
+     today's date.
+  6. Weekdays: "Friday" means the first Friday after the meeting. "Next
+     Tuesday", said on Monday 5 Oct, means 13 Oct, not the 6th.
+  7. What counts as a deadline: "by", "due" and "on <date>" do. "From …" and
+     "for …" don't.
+  8. Merging repeated tasks: only when the owner and the cleaned-up task text
+     match exactly. No fuzzy matching.
+  9. Done stays done: re-ingesting never reopens a finished task.
+  10. Ambiguous owners: flagged in list and left out of follow-up drafts.
+
+  I can also turn the document into a shareable page if others need to review
+  it.
+
+> Approve defaults
+
+  Called ccd_turn (ctrl+o to expand)
+
+● Update(~\Downloads\notes (1)\docs\actiontrack-discovery.md)
+  ⎿  Added 1 line, removed 1 line
+      2 
+      3  | | |
+      4  |---|---|
+      5 -| Status | **Draft — awaiting approval** (no code written) |    
+      5 +| Status | **Approved 2026-12-01** — recommended defaults for Q1
+        +–Q10 accepted (see §8). No code written. |                      
+      6  | Date | 2026-12-01 |
+      7  | Inputs inspected | `C:\workspace\New folder\new` (repo), sibli
+         ng folders, `Downloads\notes (1)\notes\` (all 36 files, read in
+         full incl. hidden bytes), session connector list, Claude config
+         |
+      8  | Next phase | Specification — starts only after the decisions i
+         n §8 are approved |
+
+● Update(~\Downloads\notes (1)\docs\actiontrack-discovery.md)
+  ⎿  Added 2 lines
+      330 
+      331  Items **in bold** block the specification. Each has a recommen
+           ded default.
+      332 
+      333 +> **Decision record (2026-12-01):** the recommended answers to
+          + **Q1–Q10 are approved**. No separate scenario document exists
+          +, so this document is the requirements baseline. The project w
+          +ill live in `C:\workspace\New folder\actiontrack`, and Gmail a
+          +ccess goes through the Gmail REST API with code restricted to 
+          +drafts. Q11–Q18 have not been explicitly approved yet; their r
+          +ecommended defaults stand as working assumptions for the speci
+          +fication and can be changed there.                            
+      334 +                                                              
+      335  | # | Question | Recommendation |
+      336  |---|---|---|
+      337  | **Q1** | The "provided scenario" document wasn't in the repo
+            or the notes bundle. Does it state any rules beyond the four
+           command names (output format, ID style, email content)? | Shar
+           e it if it exists; otherwise this document becomes the baselin
+           e. |
+
+● Write(~\.claude\projects\C--workspace-New-folder-new\memory\actiontrack-projec
+       t.md)
+  ⎿  Wrote 17 lines to ~\.claude\projects\C--workspace-New-folder-new\memor
+     y\actiontrack-project.md
+      1 ---
+      2 name: actiontrack-project
+      3 description: actiontrack CLI is being built in approval-gated pha
+        ses; discovery doc location and approved decisions
+      4 metadata:
+      5   node_type: memory
+      6   type: project
+      7   originSessionId: e2817367-f712-4738-b05c-ed38d522be29
+      8   modified: 2026-12-01T10:54:42.044Z
+      9 ---
+     … +8 lines (ctrl+o to expand)
+
+  Called ccd_turn, ran 1 shell command (ctrl+o to expand)
+
+● I've recorded your approval in actiontrack-discovery.md
+  (../docs/actiontrack-discovery.md). The status now reads "Approved
+  2026-12-01", and §8 has a decision record. With the Q1–Q10 defaults approved:
+
+  - Baseline: there's no separate scenario document, so the discovery doc is the
+    requirements baseline.
+  - Location: the project will go in a new folder, C:\workspace\New
+    folder\actiontrack. The React app in New folder\new stays untouched.
+  - Gmail: the CLI will use the Gmail API and only ever create drafts.
+    Recipients' emails come from a people.json file.
+  - Dates: relative dates are worked out from the meeting date. "Friday" means
+    the first Friday after the meeting, and "next Tuesday" means the Tuesday of
+    the following week.
+  - What counts as a deadline: "by", "due" and "on <date>" do; "from …" and "for
+    …" don't.
+  - Merging repeats: tasks merge only when the owner and the cleaned-up task
+    text match exactly.
+  - Done stays done: re-ingesting notes never reopens a finished task.
+  - Ambiguous owners: flagged in list and left out of follow-up drafts.
+
+  Q11–Q18 weren't part of this approval. I'm treating their recommended defaults
+  as working assumptions for the specification, and you can change any of them
+  there.
+
+  I also saved a short note to my memory about the project and that you want to
+  approve each phase before the next one starts. Nothing has been built yet.
+
+> I'll send the prompt
+
+● Sounds good. Send the specification prompt whenever you're ready, and I'll use
+  the approved discovery document as the baseline.
+
+> actiontrack/
+  │
+  ├── notes/
+  │
+  ├── specs/
+  │   ├── requirements.md
+  │   ├── functional-spec.md
+  │   ├── data-model.md
+  │   ├── architecture.md
+  │   ├── cli-interface.md
+  │   ├── gmail-integration.md
+  │   └── acceptance-criteria.md
+  │
+  ├── CLAUDE.md
+  ├── src/
+  ├── tests/
+  └── package.json
+
+  Called ccd_turn, ran 1 shell command (ctrl+o to expand)
+
+> Phase 2: Specification Creation
+  Based on the approved discovery findings, create a complete specification for
+  the actiontrack CLI application.
+  Follow Spec-Driven Development principles.
+  Create the following documents inside specs/:
+
+  1. requirements.md
+     - Functional requirements.
+     - Non-functional requirements.
+     - Constraints and assumptions.
+     - Scope and out-of-scope items.
+  2. functional-spec.md
+     - Detailed behavior of ingest, list, done, and followup commands.
+     - Input and output examples.
+     - Validation and error handling.
+     - Expected behavior for every identified edge case.
+  3. data-model.md
+     - Action item entity.
+     - Owner entity.
+     - Meeting/source entity.
+     - Status and due-date representation.
+     - Relationships and database constraints.
+     - Deduplication strategy.
+  4. architecture.md
+     - Proposed application architecture.
+     - Module responsibilities.
+     - Data flow.
+     - Separation of concerns.
+     - Error-handling strategy.
+  5. cli-interface.md
+     - Command syntax.
+     - Arguments and options.
+     - Help output.
+     - Exit codes.
+     - Console output examples.
+  6. gmail-integration.md
+     - Gmail MCP integration requirements.
+     - Owner email resolution.
+     - Draft creation behavior.
+     - Failure handling.
+     - Explicit prohibition on sending emails.
+  7. acceptance-criteria.md
+     - Testable acceptance criteria for every requirement.
+     - Positive and negative test scenarios.
+     - Edge-case scenarios.
+
+  Important business rules to address
+
+  - Relative due dates must be resolved using the meeting date, not the current
+  date.
+  - Unresolvable due dates must remain unknown rather than being guessed.
+  - Missing owners must be represented as unassigned.
+  - Ambiguous owner identities must not be automatically assigned to the wrong
+  person.
+  - Duplicate action items must not create duplicate records, but their meeting
+  source references must be preserved.
+  - Malformed notes must be reported and skipped without crashing the entire
+  ingestion process.
+  - Completed items must not appear in open-item follow-up emails.
+  - Overdue status should be derived from due date and completion status.
+  - Gmail follow-up must create drafts only.
+
+  Do not write application code.
+  Check that all specifications are consistent with each other. Identify
+  unresolved decisions and ask for my approval before proceeding.
+● The Phase 2 brief is in, the actiontrack folder is set up with all 36 notes
+  copied over, and I'm now checking whether the installed Node has a built-in
+  SQLite module before writing the specs. · summary
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● node:sqlite runs on Node 24.14.1 and enforces UNIQUE and foreign-key
+  constraints, though it prints an experimental warning that I'll note in the
+  specs. Next I'm gathering exact line numbers for each action line so the
+  examples can cite them. · summary
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● I now have exact line numbers for all 119 action lines and a fully worked
+  expected result: 96 items, with stable IDs, statuses and due dates. Writing
+  the specs now, starting with requirements.md.
+
+  Called ccd_turn (ctrl+o to expand)
+
+● Write(C:\workspace\New folder\actiontrack\specs\requirements.md)
+  ⎿  Wrote 185 lines to C:\workspace\New
+     folder\actiontrack\specs\requirements.md
+       1 # actiontrack — Requirements
+       2
+       3 | | |
+       4 |---|---|
+       5 | Version | 1.0-draft (Phase 2) |
+       6 | Status | Draft — pending approval of the decisions in §7.2 |
+       7 | Baseline | Phase 1 discovery (`Downloads\notes (1)\docs\action
+         track-discovery.md`, approved 2026-12-01) |
+       8 | Related specs | [functional-spec](functional-spec.md) · [data-
+         model](data-model.md) · [architecture](architecture.md) · [cli-i
+     … +178 lines (~16 KB) (ctrl+o to expand)
+
+● Next is functional-spec.md, which holds the exact parsing, owner, date, merge
+  and command rules.
+
+  Called ccd_turn (ctrl+o to expand)
+
+● Write(C:\workspace\New folder\actiontrack\specs\functional-spec.md)
+  ⎿  Wrote 274 lines to C:\workspace\New
+     folder\actiontrack\specs\functional-spec.md
+       1 # actiontrack — Functional Specification
+       2
+       3 | | |
+       4 |---|---|
+       5 | Version | 1.0-draft (Phase 2) |
+       6 | Implements | [requirements.md](requirements.md) FR-*, BR-* |
+       7 | Data structures | [data-model.md](data-model.md) |
+       8 | Console formats | [cli-interface.md](cli-interface.md) |
+       9
+      10 **Conventions.** All dates are calendar dates in ISO format (`YY
+     … +265 lines (~27 KB) (ctrl+o to expand)
+
+● Next is data-model.md: the entities, the SQL schema with its constraints, and
+  the de-duplication key.
+
+● Write(C:\workspace\New folder\actiontrack\specs\data-model.md)
+  ⎿  Wrote 355 lines to C:\workspace\New
+     folder\actiontrack\specs\data-model.md
+       1 # actiontrack — Data Model
+       2
+       3 | | |
+       4 |---|---|
+       5 | Version | 1.0-draft (Phase 2) · schema version **1** |
+       6 | Engine | SQLite via Node's built-in `node:sqlite` *(pending de
+         cision P2-2)* |
+       7 | Location | `$ACTIONTRACK_HOME/actiontrack.db` (default `~/.act
+         iontrack/actiontrack.db`) |
+       8 | Implements | BR-02, BR-03, BR-04, BR-05, BR-08, BR-10, BR-12,
+     … +348 lines (~17 KB) (ctrl+o to expand)
+
+● Next are architecture.md and cli-interface.md.
+
+  Called ccd_turn (ctrl+o to expand)
+
+● Write(C:\workspace\New folder\actiontrack\specs\architecture.md)
+  ⎿  Wrote 177 lines to C:\workspace\New
+     folder\actiontrack\specs\architecture.md
+      1 # actiontrack — Architecture
+      2
+      3 | | |
+      4 |---|---|
+      5 | Version | 1.0-draft (Phase 2) |
+      6 | Implements | NFR-01 … NFR-14, C-01 … C-05 |
+      7 | Principles | Pure parsing core · one repository for all SQL · o
+        ne gateway for Gmail · no other abstractions (NFR-14) |
+      8
+      9 ---
+     … +168 lines (ctrl+o to expand)
+
+● Write(C:\workspace\New folder\actiontrack\specs\cli-interface.md)
+  ⎿  Wrote 300 lines to C:\workspace\New
+     folder\actiontrack\specs\cli-interface.md
+      1 # actiontrack — CLI Interface
+      2
+      3 | | |
+      4 |---|---|
+      5 | Version | 1.0-draft (Phase 2) |
+      6 | Implements | FR-ING-10, FR-LST-*, FR-DON-*, FR-FUP-*, NFR-12 |
+      7 | Behaviour | [functional-spec.md](functional-spec.md) |
+      8
+      9 All examples use the fixture `notes/` folder, an empty store befo
+        re the first ingest, and **today = 2026-12-01**. Names and email
+     … +292 lines (~13 KB) (ctrl+o to expand)
+
+● Next is gmail-integration.md, covering the MCP setup, the ban on sending,
+  email resolution, the draft ledger and failure handling.
+
+  Called ccd_turn (ctrl+o to expand)
+
+● Write(C:\workspace\New folder\actiontrack\specs\gmail-integration.md)
+  ⎿  Wrote 193 lines to C:\workspace\New
+     folder\actiontrack\specs\gmail-integration.md
+      1 # actiontrack — Gmail Integration (MCP, drafts only)
+      2
+      3 | | |
+      4 |---|---|
+      5 | Version | 1.0-draft (Phase 2) |
+      6 | Implements | FR-FUP-01 … FR-FUP-09, BR-07, BR-09, BR-13, BR-14,
+         NFR-07 … NFR-09 |
+      7 | Pending decision | **P2-1**: MCP transport and choice of Gmail
+        MCP server (replaces discovery Q3 "REST API") |
+      8
+     … +185 lines (ctrl+o to expand)
+
+● The final spec is acceptance-criteria.md, with golden totals, expected fixture
+  items, positive, negative and edge-case scenarios for each requirement, and a
+  traceability matrix. · summary
+
+● Write(C:\workspace\New folder\actiontrack\specs\acceptance-criteria.md)
+  ⎿  Wrote 306 lines to C:\workspace\New
+     folder\actiontrack\specs\acceptance-criteria.md
+      1 # actiontrack — Acceptance Criteria
+      2
+      3 | | |
+      4 |---|---|
+      5 | Version | 1.0-draft (Phase 2) |
+      6 | Covers | Every FR-*, BR-* and NFR-* in [requirements.md](requir
+        ements.md) (matrix in §9) |
+      7 | Scenario types | **P** positive · **N** negative · **E** edge c
+        ase · **S** safety |
+      8
+     … +298 lines (ctrl+o to expand)
+
+● All seven specs are written, and I'm next setting up CLAUDE.md, package.json
+  with metadata and scripts only, .gitignore, and git init in the project
+  folder, as you approved; nothing gets committed. · summary
+
+  Called ccd_turn (ctrl+o to expand)
+
+● Write(C:\workspace\New folder\actiontrack\CLAUDE.md)
+  ⎿  Wrote 50 lines to C:\workspace\New folder\actiontrack\CLAUDE.md
+       1 # actiontrack — guidance for Claude
+       2
+       3 `actiontrack` is a Node/TypeScript CLI that ingests Markdown mee
+         ting notes, tracks the action items in them, and creates **Gmail
+          drafts** to follow up with owners.
+       4
+       5 ## Project status
+       6 Spec-driven, approval-gated phases: **1 Discovery (approved) → 2
+          Specification (in review) → 3 Implementation**.
+       7 Do not start the next phase, or write application code, until th
+     … +44 lines (~2 KB) (ctrl+o to expand)
+
+● Write(C:\workspace\New folder\actiontrack\package.json)
+  ⎿  Wrote 18 lines to C:\workspace\New folder\actiontrack\package.json
+       1 {
+       2   "name": "actiontrack",
+       3   "version": "0.1.0",
+       4   "private": true,
+       5   "description": "Track action items from Markdown meeting notes
+          and create Gmail follow-up drafts (never sends).",
+       6   "type": "module",
+       7   "bin": {
+       8     "actiontrack": "dist/bin.js"
+       9   },
+     … +9 lines (ctrl+o to expand)
+
+● Write(C:\workspace\New folder\actiontrack\.gitignore)
+  ⎿  Wrote 12 lines to C:\workspace\New folder\actiontrack\.gitignore
+       1 node_modules/
+       2 dist/
+       3 coverage/
+       4 *.log
+       5
+       6 # local store and config must never be committed
+       7 .actiontrack/
+       8 *.db
+       9 people.json
+      10 gmail-mcp.json
+     … +2 lines (ctrl+o to expand)
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● I'm adding a .gitattributes file to stop git from altering line endings in the
+  fixture notes, then running the consistency pass on the specs. · summary
+
+● Write(C:\workspace\New folder\actiontrack\.gitattributes)
+  ⎿  Wrote 2 lines to C:\workspace\New folder\actiontrack\.gitattributes
+      1 # Golden fixtures must stay byte-identical (CRLF file, binary scr
+        atch.md, empty file)
+      2 notes/** -text -diff
+  Called ccd_turn, ran 1 shell command (ctrl+o to expand)
+
+● I'm fixing those three broken anchors and aligning a few message formats
+  between the functional spec and the CLI spec.
+
+● Update(C:\workspace\New folder\actiontrack\specs\architecture.md)
+  ⎿  Added 1 line, removed 1 line
+      148  |---|---|---|---|
+      149  | **Warning** (value, not thrown) | 0 | `W_OWNER_AMBIGUOUS`, `
+           SKIP_BINARY` | Collected in the report and printed to stderr;
+           processing continues (BR-06) |
+      150  | **UserError** | 1 | `E_FOLDER`, `E_ID_NOT_FOUND`, `E_OWNER_A
+           MBIGUOUS`, `E_EMAIL_MISSING`, `E_CONFIG`, `E_GMAIL_CONFIG`, `E
+           _DRAFT_UNCONFIRMED`, usage errors | Thrown, caught in `cli.ts`
+           , printed as `actiontrack: <message>` + hint |
+      151 -| **ExternalError** | 2 | `E_STORE`, `E_GMAIL_UNAVAILABLE`, `E
+          -_GMAIL_TOOL`, `E_GMAIL_TIMEOUT` | As above. The DB transaction
+          - is rolled back; the draft ledger follows [gmail-integration.m
+          -d §7](gmail-integration.md#7-failure-handling) |              
+      151 +| **ExternalError** | 2 | `E_STORE`, `E_GMAIL_UNAVAILABLE`, `E
+          +_GMAIL_TOOL`, `E_GMAIL_TIMEOUT` | As above. The DB transaction
+          + is rolled back; the draft ledger follows [gmail-integration.m
+          +d §8](gmail-integration.md#8-failure-handling) |              
+      152  | **Unexpected** | 2 | bugs | `actiontrack: internal error (E_
+           INTERNAL)`. Stack trace only with `ACTIONTRACK_DEBUG=1` |
+      153 
+      154  Rules:
+
+● Update(C:\workspace\New folder\actiontrack\specs\functional-spec.md)
+  ⎿  Added 1 line, removed 1 line
+      210  | F-2 **Item selection** | Items with `status = open` where th
+           e person is a **resolved owner**. Done, ambiguous and unassign
+           ed items, and items where the person is only a collaborator, a
+           re excluded (BR-07, BR-14). |
+      211  | F-3 **Nothing to send** | 0 items → `Nothing to follow up: <
+           name> has no open action items.`, exit 0, no Gmail contact. |
+      212  | F-4 **Recipient** | The email address of the person in the p
+           eople config (BR-13). Missing → `E_EMAIL_MISSING`, exit 1. |
+      213 -| F-5 **Compose** | Subject and body as in [gmail-integration.
+          -md §5](gmail-integration.md#5-draft-content). |               
+      213 +| F-5 **Compose** | Subject and body as in [gmail-integration.
+          +md §6](gmail-integration.md#6-draft-content). |               
+      214  | F-6 **Dry run** | `--dry-run` prints recipient, subject and
+           body. No Gmail contact, no store change, exit 0. |
+      215  | F-7 **Duplicate guard** | The snapshot hash is compared with
+            the last *created* draft for this person. If it is the same a
+           nd `--force` is not given → `Draft already exists …`, exit 0,
+           no Gmail contact. If a *pending* (unconfirmed) record exists a
+           nd `--force` is not given → `E_DRAFT_UNCONFIRMED`, exit 1. |
+      216  | F-8 **Create** | Write a pending record → call the draft too
+           l → on success, mark the record created with the Gmail draft I
+           D (and mark the previous record superseded) → print the draft
+           ID, exit 0. |
+
+● Update(C:\workspace\New folder\actiontrack\specs\functional-spec.md)
+  ⎿  Added 1 line, removed 1 line
+      214  | F-6 **Dry run** | `--dry-run` prints recipient, subject and
+           body. No Gmail contact, no store change, exit 0. |
+      215  | F-7 **Duplicate guard** | The snapshot hash is compared with
+            the last *created* draft for this person. If it is the same a
+           nd `--force` is not given → `Draft already exists …`, exit 0,
+           no Gmail contact. If a *pending* (unconfirmed) record exists a
+           nd `--force` is not given → `E_DRAFT_UNCONFIRMED`, exit 1. |
+      216  | F-8 **Create** | Write a pending record → call the draft too
+           l → on success, mark the record created with the Gmail draft I
+           D (and mark the previous record superseded) → print the draft
+           ID, exit 0. |
+      217 -| F-9 **Failure** | Classified as in [gmail-integration.md §7]
+          -(gmail-integration.md#7-failure-handling); exit 1 for config e
+          -rrors, exit 2 for runtime/external errors. Never leaves a *cre
+          -ated* record without a confirmed draft. |                     
+      217 +| F-9 **Failure** | Classified as in [gmail-integration.md §8]
+          +(gmail-integration.md#8-failure-handling); exit 1 for config e
+          +rrors, exit 2 for runtime/external errors. Never leaves a *cre
+          +ated* record without a confirmed draft. |                     
+      218 
+      219  ---
+      220 
+
+● Update(C:\workspace\New folder\actiontrack\specs\cli-interface.md)
+  ⎿  Added 1 line, removed 1 line
+      224  Subject: Follow-up: your open action items (4)
+      225 
+      226  Hi Priya,
+      227 -…(body exactly as specified in gmail-integration.md §5)…      
+      227 +…(body exactly as specified in gmail-integration.md §6)…      
+      228 
+      229  (dry run — no draft created)
+      230 
+
+● Update(C:\workspace\New folder\actiontrack\specs\functional-spec.md)
+  ⎿  Added 1 line, removed 1 line
+      182  | L-1 | Without options: items with `status = open`. `--all`:
+           every item. |
+      183  | L-2 | `--owner <name>`: resolve the name exactly as in F-1.
+           Shows items where that person is a resolved owner (BR-14). An
+           ambiguous or unknown name → error, exit 1. |
+      184  | L-3 | Sort order: `due_date` ascending (resolved dues first)
+           , then due `unknown`, then due `none`; ties broken by ID ascen
+           ding. |
+      185 -| L-4 | Columns: `ID`, `Status` (`open` · `overdue` · `done`),
+          - `Due` (`YYYY-MM-DD` · `unknown` · `—`), `Owner`, `Task`, `Sou
+          -rce` (`file:line` of the occurrence with the latest sort date)
+          -. |                                                           
+      185 +| L-4 | Columns: `ID`, `Status` (`open` · `overdue` · `done`),
+          + `Due` (`YYYY-MM-DD` · `unknown ("<due_raw>")` · `—`), `Owner`
+          +, `Task`, `Source` (`file:line` of the occurrence with the lat
+          +est sort date). Column widths fit the longest value; nothing i
+          +s truncated. |                                                
+      186  | L-5 | Owner cell: resolved names joined with `, `. Ambiguous
+           : `Priya? (Priya Nair\|Priya Shah)`. Unknown: `Bob?`. Unassign
+           ed: `(unassigned)` or `(unassigned: Everyone)`. |
+      187  | L-6 | `Status = overdue` exactly when BR-08 holds; it is cal
+           culated at display time and never stored. |
+      188  | L-7 | Footer: `N open · N overdue · N without due date (N no
+           t set, N unknown)`. With `--all`, it adds `· N done`. |
+
+● Update(C:\workspace\New folder\actiontrack\specs\functional-spec.md)
+  ⎿  Added 1 line, removed 1 line
+      196  | N-1 | `<id>` must match `^#?[1-9][0-9]*$`. Otherwise `E_ID_I
+           NVALID`, exit 1. |
+      197  | N-2 | ID not in the store → `E_ID_NOT_FOUND`, exit 1, store
+           unchanged. |
+      198  | N-3 | Open item → `status = done`, `done_source = cli`, `don
+           e_at` = current timestamp (ISO 8601). Prints `Marked #<id> don
+           e: <task> (<owner cell>)`, exit 0. |
+      199 -| N-4 | Item already done → prints `#<id> is already done (<fr
+          -om note <file> on <date> \| via CLI on <date>>)`, store unchan
+          -ged, exit 0. |                                                
+      199 +| N-4 | Item already done → prints `#<id> is already done (via
+          + CLI on <date>)` or `#<id> is already done (checked in <file>,
+          + meeting of <date>)`, store unchanged, exit 0. |              
+      200  | N-5 | Source files are never touched (BR-11). |
+      201  | N-6 | Ambiguous and unassigned items can be marked done like
+            any other. |
+      202 
+
+● Update(C:\workspace\New folder\actiontrack\specs\acceptance-criteria.md)
+  ⎿  Added 1 line, removed 1 line
+       99  | AC-ING-13 | E | folder with a subdirectory `old/` that conta
+           ins notes | `old` reported `IGNORED_DIRECTORY`; its notes are
+           not read | P-2 |
+      100  | AC-ING-14 | E | `.md` file with bytes `C3 28` (invalid UTF-8
+           , no NUL) | `SKIP_ENCODING`; the other files are ingested | BR
+           -06 |
+      101  | AC-ING-15 | E | note with front matter `---\ntitle: [unclose
+           d\n---` | `W_FRONTMATTER`; body still parsed; its actions inge
+           sted | P-6 |
+      102 -| AC-ING-16 | E | copy of `notes/`; ingest; edit one copy (app
+          -end `- [ ] Sam to order snacks by Friday`, delete line 10); re
+          --ingest | 1 new item; the deleted line's occurrence has `prese
+          -nt = 0`; its item still exists; other IDs unchanged | P-12, A-
+          -04 |                                                          
+      102 +| AC-ING-16 | E | copy of `notes/`; ingest; in the copy of `20
+          +26-09-02-standup.md`, append `- [ ] Sam to order snacks by Fri
+          +day` and delete line 10 (`Sam to share the VPN guide`); re-ing
+          +est | 1 new item (#97, due 2026-09-04); #6's occurrence has `p
+          +resent = 0`; #6 still exists; all other IDs unchanged | P-12, 
+          +A-04, BR-12 |                                                 
+      103  | AC-ING-17 | E | ingest `notes/`, then ingest the original `D
+           ownloads\notes (1)\notes` | 0 new items (same file names and c
+           ontent) | A-03 |
+      104  | AC-ING-18 | E | synthetic: note 2026-01-10 `- [x] Sam to fil
+           e taxes`, note 2026-01-20 `- [ ] Sam to file taxes` | One item
+           , done; `W_REOPEN_IGNORED` on the 01-20 line | BR-10, M-5 |
+      105  | AC-ING-19 | E | synthetic: attendees `Ana Lima`; `- [ ] Bob
+           to fix it` | `owner_status = unknown`; `W_OWNER_UNKNOWN`; no P
+           erson "Bob" created | O-6 |
+
+● Update(C:\workspace\New folder\actiontrack\specs\acceptance-criteria.md)
+  ⎿  Added 1 line, removed 1 line
+      139  | AC-DATE-25 | unknown | `by 10 Sep` | unknown (no year anchor
+           ) |
+      140  | AC-DATE-26 | 2026-09-08 | `by next sprint` | unknown + `W_DU
+           E_UNKNOWN` |
+      141  | AC-DATE-27 | any | resolver called twice with a different sy
+           stem clock | same results (never reads the clock) |
+      142 -| AC-DATE-28 | 2026-09-09 (meeting date) | header `Date: 9 Sep
+          -tember 2026` / `Monday, 14 September 2026` | parsed 2026-09-09
+          - / 2026-09-14 |                                               
+      142 +| AC-DATE-28 | — (meeting-date parsing, P-9) | header `Date: 9
+          + September 2026` / `Monday, 14 September 2026` / `sometime las
+          +t week` | 2026-09-09 / 2026-09-14 / unparseable |             
+      143 
+      144  ### 2.5 Owner resolution (unit, rules O-1 … O-8)
+      145 
+
+● The links resolve and the wording lines up. I'm handing the golden numbers to
+  a fresh reviewer to recompute from the notes and check the seven specs for
+  contradictions. · summary
+
+● Agent(Independent spec consistency review)
+  ⎿  Backgrounded agent (↓ to manage · ctrl+o to expand)
+
+● While the reviewer runs, I'm updating the project memory so it records where
+  the specs live.
+
+● Update(~\.claude\projects\C--workspace-New-folder-new\memory\actiontrack-proje
+        ct.md)
+  ⎿  Added 3 lines, removed 1 line
+       5    node_type: memory
+       6    type: project
+       7    originSessionId: e2817367-f712-4738-b05c-ed38d522be29
+       8 -  modified: 2026-12-01T10:54:42.044Z                           
+       8 +  modified: 2026-12-01T11:13:28.043Z                           
+       9  ---
+      10 
+      11  The user is building `actiontrack`, a Node/TypeScript CLI (inge
+          st/list/done/followup over Markdown meeting notes, with Gmail d
+          rafts only and never sends) in phases, each gated on their appr
+          oval: discovery → specification → implementation.
+     ...
+      13  - Discovery doc (approved 2026-12-01): `C:\Users\nikita.chorage
+          _codit\Downloads\notes (1)\docs\actiontrack-discovery.md`. Inpu
+          t notes are in `...\notes (1)\notes\`.
+      14  - Approved: the doc is the requirements baseline (no other scen
+          ario doc exists). The project goes in `C:\workspace\New folder\
+          actiontrack`, not the unrelated React app in `New folder\new`.
+          Gmail is reached through the REST API with code restricted to d
+          rafts. Recipient emails come from `people.json`.
+      15 
+      16 +- Phase 2 (started 2026-12-01): the project exists at `C:\works
+         +pace\New folder\actiontrack` (git init, no commits). It contain
+         +s `specs/` (7 docs), `CLAUDE.md`, and `notes/`, the golden fixt
+         +ures, which are byte-identical and protected by `.gitattributes
+         +`. Pending decisions are listed in specs/requirements.md §7.2 (
+         +P2-1 Gmail via MCP vs the earlier REST approval, P2-2 node:sqli
+         +te, …).                                                        
+      17 +                                                               
+      18  **Why:** the user wants explicit sign-off before each phase and
+           no silent assumptions.
+      19  **How to apply:** don't start the next phase until they say so;
+           check the doc's §8 decision record before re-asking settled qu
+          estions.
+
+● The specs are written and the internal links check out. An independent
+  reviewer is now recomputing the expected numbers from the notes and looking
+  for contradictions between documents. I'll report its findings, fix anything
+  real, and then bring you the open decisions once it finishes.
+
+● Background agent "Independent spec consistency review" didn't finish before
+  the previous session ended
+
+> continue
+  ⎿  Resuming agent ac17c4c
+
+● The independent reviewer was cut off when the earlier session ended, and I've
+  restarted it from where it stopped. It's recomputing the expected numbers in
+  the spec (96 items, their IDs, the 17 warnings, the overdue counts) from the
+  notes, and checking the seven specs against each other.
+
+  Once it reports back, I'll fix any real discrepancies and then bring you the
+  six open decisions (P2-1 to P2-6) to approve.
+
+› Message from general-purpose
+  **actiontrack spec review (read-only; no project files changed)**
+
+  I checked the edits you listed: functional-spec L-4 and N-4, AC-ING-16,
+  AC-DATE-28 and the gmail-integration anchors for §6 and §8. They match the
+  text I reviewed, and the spec file timestamps have not changed since my first
+  read, so these findings are against the current specs. I recomputed everything
+  with a throwaway Node script that applies the P/X/T/D/O/M rules and the
+  data-model §6 dedup key: `C:\Users\NIKITA~1.CHO\AppData\Local\Temp\claude\b244
+  c321785d54d2\e2817367-f712-4738-b05c-ed38d522be29\scratchpad\recompute.js`.
+  Results are the same with or without the `Priya N.`/`Priya S.` config aliases.
+
+  ## 1. Golden-number discrepancies
+
+  **Every number and ID matches.**
+  - **Files:** 36 found / 35 `.md` / 33 ingested / 2 skipped / 1 ignored; date
+  status 31 parsed, 1 unparseable, 1 missing.
+  - **Occurrences and items:** 119 occurrences (117 / 1 / 1), 13 checked; 96
+  items, 23 repeats.
+  - **Done:** 1, 2, 4, 7, 17, 19, 20, 38, 47, 59, 61, 82, 85.
+  - **Ambiguous:** 27, 39, 54, 55, 75, 77, 96.
+  - **Unassigned:** 18, 32, 33, 56, 63.
+  - **Due status:** 70 resolved / 4 unknown (10, 32, 67, 96) / 22 none; 59
+  overdue.
+  - **Footer:** 83 open, 20 not set, 4 unknown.
+  - **§2.2:** every due date and occurrence list matches.
+  - **List and follow-up checks:** the AC-LST-01 order, Priya Nair 45/60/74/91
+  (including the §6 body's From lines and titles) and Sam's 13 items in order
+  all match. AC-FUP-18 and AC-FUP-11 hold. No `W_REOPEN_IGNORED` is raised.
+
+  **Two places where the rule text does not produce the golden output:**
+  - **(High) Warning count of 17.** T-6(d) (`before …` → unknown) does not say
+  it raises a warning. Only T-6(e) and D-14 raise `W_DUE_UNKNOWN`. Following the
+  text literally gives 15 warnings, missing 09-03:12 and 09-18:14. Fix: add "+
+  `W_DUE_UNKNOWN`" to T-6(d).
+  - **(High) "0 updated".** M-3 labels any attachment to an existing item as
+  *updated*. On the first run that gives 18 updated items, which contradicts M-7
+  and the golden 0. Fix: drop "(*updated*)" from M-3, or define "existing" as
+  "existing before this run".
+
+  ## 2. Cross-document contradictions
+
+  1. **(High) data-model §7 I-5** says nothing is ever deleted and there is no
+  delete code path. But these all delete a pending draft row: the state machine
+  in the same section, gmail §7/§8 (definite failure), architecture
+  `repo.deletePending`, AC-SAFE-04 and AC-FUP-14. Fix: let I-5 exempt pending
+  ledger rows, or add a `failed` state.
+  2. **(High) AC-OWN-11 and AC-ING-19 expect `W_OWNER_UNKNOWN` for `Bob`.**
+  `Bob` is a single word, so O-5 resolves it to unknown with no warning; only
+  O-6 (multi-word) raises one. O-4 with 0 candidates is also silent. Fix: make
+  O-4 and O-5 raise `W_OWNER_UNKNOWN` too.
+  3. **(Medium) Order of the duplicate checks.** F-7 checks for a same-snapshot
+  created draft first, then for a pending row. gmail §7 checks pending first.
+  When both exist, one gives exit 0 and the other `E_DRAFT_UNCONFIRMED` (exit
+  1). Fix: align F-7 to gmail §7.
+  4. **(Medium) Warning line format.** functional §1.9 says `file[:line]  CODE
+  message` with two spaces. cli §3.1 uses padded columns that drop to one space
+  (`W_ATTENDEES_MISSING no…`, `W_DATE_UNPARSEABLE meeting…`). AC-ING-03 needs
+  these lines byte-exact. Fix: specify column widths, or use a fixed separator.
+  5. **(Medium) `source_path`.** data-model says it is the path "at the last
+  ingest", but P-12 only updates the path when the hash changes. After AC-ING-17
+  (same files from another folder) the path is stale. Fix: always refresh it.
+  6. **(Medium) Co-owned item with an ambiguous co-owner.** O-8 marks such an
+  item ambiguous. F-2 and FR-FUP-02 then exclude it from the resolved co-owner's
+  follow-up, while BR-14 and L-2 include it. Fix: decide which wins.
+  7. **(Low) FR-ING-03 lists a `Title:` line;** P-7 does not support one.
+  8. **(Low) FR-ING-01** says other files are "reported as ignored", but P-2
+  skips hidden files silently.
+  9. **(Low) P2-5** limits the roster fallback to "no attendee list"; O-5 also
+  falls back when a list exists but has no match.
+  10. **(Low) cli §3.2 list example:** row 32's Due value is wider than the
+  padded column, which breaks L-4 ("widths fit the longest value").
+  11. **(Low) `E_INTERNAL` wording** differs between architecture §6 and cli §5.
+  12. **(Low) Traceability gaps.** requirements.md says every C-\* and A-\* is
+  mapped to a test, but acceptance-criteria §9 maps none of C-01…C-05 or
+  A-01/02/05/06/07. NFR-10 (macOS), NFR-11 (`done` < 300 ms) and data-model
+  I-1…I-5 have no explicit acceptance criterion.
+
+  ## 3. Ambiguities worth a decision
+
+  1. **Warning order** across files and within a line. AC-ING-03 requires an
+  exact order (untitled.md:2 lists owner before due), but no rule defines it.
+  2. **Order of ambiguous candidates.** The examples are alphabetical; at 09-17
+  and 10-08 attendee order is Shah, Nair. This affects the owner cell, the
+  `candidates` JSON and the warning text.
+  3. **T-3 owner grammar.** Any capitalised word before ` to ` becomes an owner
+  (e.g. "Need to fix X" → unknown owner `Need`). An all-caps alias like `PN`
+  (AC-OWN-12) may not count as a "capitalised word".
+  4. **T-6 word boundaries.** `by`/`on` need word boundaries (e.g. "Abby"), and
+  it is unclear whether `on X` must run to the end of the text.
+  5. **Empty task.** A task that is empty after removing the due phrase (e.g.
+  `Sam to by Friday`) breaks the `task` CHECK constraint. Under M-8 that rolls
+  back the whole ingest, which contradicts BR-06.
+  6. **M-5 compares a date to a timestamp:** sort date vs a CLI `done_at` that
+  is a full ISO timestamp.
+  7. **Due-unknown message templates.** When to use "cannot be resolved" vs
+  "needs a meeting date" is not defined.
+  8. **"23 repeats merged" and "13 done in notes"** have no definition.
+  9. **AC-SAFE-06's "exactly initialize, tools/list, tools/call"** ignores the
+  `notifications/initialized` message that a compliant MCP client sends.
+  10. **Snapshot hash** leaves out sources and "Shared with:", so a changed body
+  can still count as a duplicate.
+  11. **E46** claims to cover a 09-09 pair, but one of the two files is skipped
+  as empty.
+
+● The reviewer recomputed every golden number from the notes using only the
+  written rules, and all of them match: 119 occurrences, 96 items, every ID, due
+  date, warning, overdue count and follow-up list. It did find wording gaps
+  where the rule text, read literally, wouldn't produce those results, plus some
+  contradictions between documents. I'm fixing those now, starting with
+  functional-spec.md.
+
+  Called ccd_turn (ctrl+o to expand)
+
+● Update(C:\workspace\New folder\actiontrack\specs\functional-spec.md)
+  ⎿  Added 1 line, removed 1 line
+      68  |---|---|
+      69  | T-1 | Remove a leading `ACTION:` prefix. |
+      70  | T-2 **Handle owner** | `@handle` optionally followed by `:` a
+          t the start → the owner expression is `handle`; the remainder i
+          s the task text. |
+      71 -| T-3 **"to" owner** | Otherwise, the text before the first ` t
+         -o ` is the owner expression **if** it matches the owner grammar
+         -: one or more *name tokens* joined by `&`, `and`, `,` or `/`, o
+         -ptionally followed by `(with <name tokens>)`. A name token is a
+         - capitalised word, optionally followed by a capitalised surname
+         - and/or an initial (`Priya`, `Priya N.`, `Priya Nair`), or a gr
+         -oup word (T-4). The text after ` to ` is the task text. |      
+      71 +| T-3 **"to" owner** | Otherwise, the text before the first ` t
+         +o ` is the owner expression **if** it matches the owner grammar
+         +: one or more *name tokens* joined by `&`, `and`, `,` or `/`, o
+         +ptionally followed by `(with <name tokens>)`. A name token is o
+         +ne of: a group word (T-4); a configured alias (exact, any case,
+         + e.g. `PN`); or a *name-shaped* token, meaning a capitalised wo
+         +rd optionally followed by a capitalised surname and/or an initi
+         +al (`Priya`, `Priya N.`, `Priya Nair`). The text after ` to ` i
+         +s the task text. A name-shaped token that matches nobody become
+         +s an **unknown** owner with a warning (O-5/O-6). It is never si
+         +lently dropped, so a line like `Need to fix X` surfaces as unkn
+         +own owner "Need" rather than being misread. |                  
+      72  | T-4 **Group words** | Case-insensitive: `everyone`, `everybod
+          y`, `all`, `team`, `the team`, `someone`, `somebody`, `anyone`,
+           `tbd`, `tba`, `n/a`, `unassigned`, `?`. These make the item un
+          assigned (O-1). |
+      73  | T-5 **No owner** | If neither T-2 nor T-3 matches, there is n
+          o owner expression; the item is unassigned with `unassigned_lab
+          el = null` and the whole text is the task. |
+      74  | T-6 **Due extraction** | Applied to the task text, trying eac
+          h step in order (first match wins): **(a)** keywords `by` / `du
+          e`: search right-to-left for `by X` or `due X` where X runs to
+          the end of the text; pick the rightmost X that parses fully wit
+          h grammar D. **(b)** keyword `on X`, where X is an *explicit* d
+          ate (D-1 … D-3). **(c)** a trailing bare `today`, `tomorrow`, `
+          EOD`, `EOD today`, `EOD tomorrow` or `end of day`. **(d)** a tr
+          ailing `before <anything>` → due unknown. **(e)** a trailing `b
+          y`/`due X` where X does **not** parse → due unknown, `W_DUE_UNK
+          NOWN`. **(f)** otherwise, no due. The due phrase is removed fro
+          m the task text, and trailing separators (`—` `–` `-` `,` `:` `
+          ;`) and whitespace are trimmed. `from …` and `for …` are never
+          due phrases (decision Q7); they stay in the task text. |
+
+● Update(C:\workspace\New folder\actiontrack\specs\functional-spec.md)
+  ⎿  Added 2 lines, removed 1 line
+      71  | T-3 **"to" owner** | Otherwise, the text before the first ` t
+          o ` is the owner expression **if** it matches the owner grammar
+          : one or more *name tokens* joined by `&`, `and`, `,` or `/`, o
+          ptionally followed by `(with <name tokens>)`. A name token is o
+          ne of: a group word (T-4); a configured alias (exact, any case,
+           e.g. `PN`); or a *name-shaped* token, meaning a capitalised wo
+          rd optionally followed by a capitalised surname and/or an initi
+          al (`Priya`, `Priya N.`, `Priya Nair`). The text after ` to ` i
+          s the task text. A name-shaped token that matches nobody become
+          s an **unknown** owner with a warning (O-5/O-6). It is never si
+          lently dropped, so a line like `Need to fix X` surfaces as unkn
+          own owner "Need" rather than being misread. |
+      72  | T-4 **Group words** | Case-insensitive: `everyone`, `everybod
+          y`, `all`, `team`, `the team`, `someone`, `somebody`, `anyone`,
+           `tbd`, `tba`, `n/a`, `unassigned`, `?`. These make the item un
+          assigned (O-1). |
+      73  | T-5 **No owner** | If neither T-2 nor T-3 matches, there is n
+          o owner expression; the item is unassigned with `unassigned_lab
+          el = null` and the whole text is the task. |
+      74 -| T-6 **Due extraction** | Applied to the task text, trying eac
+         -h step in order (first match wins): **(a)** keywords `by` / `du
+         -e`: search right-to-left for `by X` or `due X` where X runs to 
+         -the end of the text; pick the rightmost X that parses fully wit
+         -h grammar D. **(b)** keyword `on X`, where X is an *explicit* d
+         -ate (D-1 … D-3). **(c)** a trailing bare `today`, `tomorrow`, `
+         -EOD`, `EOD today`, `EOD tomorrow` or `end of day`. **(d)** a tr
+         -ailing `before <anything>` → due unknown. **(e)** a trailing `b
+         -y`/`due X` where X does **not** parse → due unknown, `W_DUE_UNK
+         -NOWN`. **(f)** otherwise, no due. The due phrase is removed fro
+         -m the task text, and trailing separators (`—` `–` `-` `,` `:` `
+         -;`) and whitespace are trimmed. `from …` and `for …` are never 
+         -due phrases (decision Q7); they stay in the task text. |       
+      74 +| T-6 **Due extraction** | Applied to the task text. Keywords a
+         +re whole words (preceded by start-of-text or whitespace, follow
+         +ed by whitespace, case-insensitive), and every due phrase must 
+         +run to the **end** of the text (trailing `.` `;` ignored). Step
+         +s are tried in order and the first match wins: **(a)** `by X` /
+         + `due X`: try candidates right-to-left and pick the rightmost X
+         + that parses fully with grammar D. **(b)** `on X`, where X is a
+         +n *explicit* date (D-1 … D-3). **(c)** a trailing bare `today`,
+         + `tomorrow`, `EOD`, `EOD today`, `EOD tomorrow` or `end of day`
+         +. **(d)** a trailing `before <anything>` → due unknown + `W_DUE
+         +_UNKNOWN`. **(e)** a trailing `by X` / `due X` where X does **n
+         +ot** parse → due unknown + `W_DUE_UNKNOWN`. **(f)** otherwise, 
+         +no due. The due phrase is removed from the task text, and trail
+         +ing separators (`—` `–` `-` `,` `:` `;`) and whitespace are tri
+         +mmed. `from …` and `for …` are never due phrases (decision Q7);
+         + they stay in the task text. A phrase in (a)–(c) that parses bu
+         +t cannot be resolved (D-14) is due unknown + `W_DUE_UNKNOWN`. |
+      75 +| T-7 **Empty task** | If the task text is empty after removing
+         + the owner and due phrase (e.g. `Sam to by Friday`), the occurr
+         +ence is **not** extracted and `W_EMPTY_TASK` is raised. Malform
+         +ed lines are dropped at parse time, so they can never cause a s
+         +tore constraint violation that would roll back the whole ingest
+         + (BR-06). |                                                    
+      76 
+      77  Worked examples (from the fixture notes):
+      78 
+● Update(C:\workspace\New folder\actiontrack\specs\functional-spec.md)
+  ⎿  Added 3 lines, removed 3 lines
+      124  | O-1 | No owner expression, or a group word → item `owner_sta
+           tus = unassigned`, `unassigned_label` = the group word as writ
+           ten (or null). |
+      125  | O-2 | Each name token (owner or collaborator) is resolved on
+            its own: |
+      126  | O-3 | Exact full name or configured alias (case-insensitive)
+            → **resolved**. |
+      127 -| O-4 | `First L.` → candidates = roster people with that firs
+          -t name and a surname starting with L. Prefer this meeting's at
+          -tendees: exactly 1 attendee candidate → resolved. Otherwise ex
+          -actly 1 roster candidate → resolved + `W_OWNER_ROSTER`. 0 → **
+          -unknown**. More than 1 → **ambiguous**. |                     
+      128 -| O-5 | First name or `@handle` → A = this meeting's attendees
+          - with that first name. \|A\| = 1 → **resolved**. \|A\| ≥ 2 → *
+          -*ambiguous** (candidates = A). \|A\| = 0 (including notes with
+          - no attendee list) → R = roster people with that first name: \
+          -|R\| = 1 → **resolved** + `W_OWNER_ROSTER`; \|R\| ≥ 2 → **ambi
+          -guous** (candidates = R); \|R\| = 0 → **unknown**. |          
+      127 +| O-4 | `First L.` → candidates = roster people with that firs
+          +t name and a surname starting with L. Prefer this meeting's at
+          +tendees: exactly 1 attendee candidate → resolved. Otherwise ex
+          +actly 1 roster candidate → resolved + `W_OWNER_ROSTER`. 0 → **
+          +unknown** + `W_OWNER_UNKNOWN`. More than 1 → **ambiguous**. | 
+      128 +| O-5 | First name or `@handle` → A = this meeting's attendees
+          + with that first name. \|A\| = 1 → **resolved**. \|A\| ≥ 2 → *
+          +*ambiguous** (candidates = A). \|A\| = 0 (whether the note has
+          + no attendee list, or the person is simply not on it) → R = ro
+          +ster people with that first name: \|R\| = 1 → **resolved** + `
+          +W_OWNER_ROSTER`; \|R\| ≥ 2 → **ambiguous** (candidates = R); \
+          +|R\| = 0 → **unknown** + `W_OWNER_UNKNOWN`. |                 
+      129  | O-6 | Any other multi-word name not in the roster → **unknow
+           n** + `W_OWNER_UNKNOWN`. Owner names in action text never crea
+           te Person records; only attendee lists and the people config d
+           o. |
+      130 -| O-7 | An ambiguous token raises `W_OWNER_AMBIGUOUS`, listing
+          - the candidates. It is **never** auto-assigned (BR-04). |     
+      130 +| O-7 | An ambiguous token raises `W_OWNER_AMBIGUOUS`, listing
+          + the candidates. It is **never** auto-assigned (BR-04). Candid
+          +ates are always ordered **alphabetically by full name**: in th
+          +e `candidates` column, warnings, the `list` owner cell and err
+          +or messages. |                                                
+      131  | O-8 | Item `owner_status`: `unassigned` if there are no owne
+           r tokens; otherwise `ambiguous` if any owner token is ambiguou
+           s; otherwise `unknown` if any is unknown; otherwise `resolved`
+           . Collaborators do not affect `owner_status`. |
+      132 
+      133  Fixture outcomes: `Priya` at 09-01 → Priya Nair (sole Priya at
+           tending). `Priya` at 09-17 → **ambiguous** {Priya Nair, Priya
+           Shah}. `Priya S.` at 09-29 → Priya Shah. `Rahul` at 09-23 (no
+           attendees) → **ambiguous** {Rahul Mehta, Rahul Verma}. `Sam` a
+           t 09-23 → Sam Okafor + `W_OWNER_ROSTER`. `@anita` → Anita Desa
+           i.
+
+● Update(C:\workspace\New folder\actiontrack\specs\functional-spec.md)
+  ⎿  Added 1 line, removed 1 line
+      138  |---|---|
+      139  | M-1 | Occurrences are merged in file order (P-5), then line
+           order. |
+      140  | M-2 | An occurrence whose identity (X-7) already exists → se
+           t `present = 1`, update `line`, change nothing else (counts to
+           ward *unchanged*). |
+      141 -| M-3 | A new occurrence → compute its de-duplication key ([da
+          -ta-model.md §6](data-model.md#6-deduplication-strategy)). If a
+          -n item with that key exists → attach the occurrence to it (*up
+          -dated*). Otherwise → create the item (*new*) with the next ID 
+          -(BR-12). The item's `task`, owners and `unassigned_label` come
+          - from its **first** occurrence. Collaborators are the union ac
+          -ross occurrences. |                                           
+      141 +| M-3 | A new occurrence → compute its de-duplication key ([da
+          +ta-model.md §6](data-model.md#6-deduplication-strategy)). If a
+          +n item with that key exists (created in an earlier run or earl
+          +ier in this run) → attach the occurrence to it. Otherwise → cr
+          +eate the item with the next ID (BR-12). How these are counted 
+          +is defined in M-7. The item's `task`, owners and `unassigned_l
+          +abel` come from its **first** occurrence. Collaborators are th
+          +e union across occurrences. |                                 
+      142  | M-4 **Status** | `done` if any attached occurrence is checke
+           d, or if `done` was run. Once done, always done (BR-10). `done
+           _source = note` and `done_at` = M of the first checked occurre
+           nce (or the ingest date if M is unknown). With `done_source =
+           cli`, the CLI timestamp is kept. |
+      143  | M-5 **Reopen guard** | Attaching an **unchecked** occurrence
+            whose meeting sort date is later than the item's `done_at` →
+           `W_REOPEN_IGNORED` and the status stays done. |
+      144  | M-6 **Due** | Recalculated after each attachment: the item t
+           akes `due_date`, `due_raw` and `due_status` from the occurrenc
+           e with the latest sort date (ties → later file name, then late
+           r line) whose `due_status ≠ none`. If no occurrence states a d
+           ue date → `due_status = none` (BR-15). |
+
+● Update(C:\workspace\New folder\actiontrack\specs\functional-spec.md)
+  ⎿  Added 1 line, removed 1 line
+      140  | M-2 | An occurrence whose identity (X-7) already exists → se
+           t `present = 1`, update `line`, change nothing else (counts to
+           ward *unchanged*). |
+      141  | M-3 | A new occurrence → compute its de-duplication key ([da
+           ta-model.md §6](data-model.md#6-deduplication-strategy)). If a
+           n item with that key exists (created in an earlier run or earl
+           ier in this run) → attach the occurrence to it. Otherwise → cr
+           eate the item with the next ID (BR-12). How these are counted
+           is defined in M-7. The item's `task`, owners and `unassigned_l
+           abel` come from its **first** occurrence. Collaborators are th
+           e union across occurrences. |
+      142  | M-4 **Status** | `done` if any attached occurrence is checke
+           d, or if `done` was run. Once done, always done (BR-10). `done
+           _source = note` and `done_at` = M of the first checked occurre
+           nce (or the ingest date if M is unknown). With `done_source =
+           cli`, the CLI timestamp is kept. |
+      143 -| M-5 **Reopen guard** | Attaching an **unchecked** occurrence
+          - whose meeting sort date is later than the item's `done_at` → 
+          -`W_REOPEN_IGNORED` and the status stays done. |               
+      143 +| M-5 **Reopen guard** | Attaching an **unchecked** occurrence
+          + whose meeting sort date is later than the **date part** of th
+          +e item's `done_at` → `W_REOPEN_IGNORED` and the status stays d
+          +one. |                                                        
+      144  | M-6 **Due** | Recalculated after each attachment: the item t
+           akes `due_date`, `due_raw` and `due_status` from the occurrenc
+           e with the latest sort date (ties → later file name, then late
+           r line) whose `due_status ≠ none`. If no occurrence states a d
+           ue date → `due_status = none` (BR-15). |
+      145  | M-7 **Counts** | *new* = items created. *updated* = existing
+            items that received ≥ 1 new occurrence. *unchanged* = items w
+           hose occurrences in this run all already existed. |
+      146  | M-8 **Atomicity** | Merge failure (e.g. a constraint violati
+           on) → roll back, exit 2, store unchanged. |
+
+● Update(C:\workspace\New folder\actiontrack\specs\functional-spec.md)
+  ⎿  Added 1 line, removed 1 line
+      142  | M-4 **Status** | `done` if any attached occurrence is checke
+           d, or if `done` was run. Once done, always done (BR-10). `done
+           _source = note` and `done_at` = M of the first checked occurre
+           nce (or the ingest date if M is unknown). With `done_source =
+           cli`, the CLI timestamp is kept. |
+      143  | M-5 **Reopen guard** | Attaching an **unchecked** occurrence
+            whose meeting sort date is later than the **date part** of th
+           e item's `done_at` → `W_REOPEN_IGNORED` and the status stays d
+           one. |
+      144  | M-6 **Due** | Recalculated after each attachment: the item t
+           akes `due_date`, `due_raw` and `due_status` from the occurrenc
+           e with the latest sort date (ties → later file name, then late
+           r line) whose `due_status ≠ none`. If no occurrence states a d
+           ue date → `due_status = none` (BR-15). |
+      145 -| M-7 **Counts** | *new* = items created. *updated* = existing
+          - items that received ≥ 1 new occurrence. *unchanged* = items w
+          -hose occurrences in this run all already existed. |           
+      145 +| M-7 **Counts** | *new* = items created in this run. *updated
+          +* = items that existed **before this run** and received ≥ 1 ne
+          +w occurrence. *unchanged* = items that existed before this run
+          + and were seen in this run with no new occurrence. *repeats me
+          +rged* = new occurrences that attached to an existing item inst
+          +ead of creating one (= occurrences found − new items − occurre
+          +nces already known). The summary line `N done in notes · N amb
+          +iguous owner · N unassigned · N unknown due date` counts among
+          + the new + updated items, and is omitted when that set is empt
+          +y. |                                                          
+      146  | M-8 **Atomicity** | Merge failure (e.g. a constraint violati
+           on) → roll back, exit 2, store unchanged. |
+      147 
+      148  ### 1.9 Warnings & skip reasons
+
+● Update(C:\workspace\New folder\actiontrack\specs\functional-spec.md)
+  ⎿  Added 1 line, removed 1 line
+      44  | P-9 **Meeting date** | The value must be a complete date that
+           includes a year, in one of these forms: `2026-09-01` · `9 Sept
+          ember 2026` · `9 Sep 2026` · `Monday, 14 September 2026` · `Sep
+          tember 9, 2026`. A leading weekday that contradicts the date →
+          keep the date and raise `W_DATE_WEEKDAY`. A missing value → `da
+          te_status = missing`, `W_DATE_MISSING`. A value that does not p
+          arse (e.g. `sometime last week`) → `date_status = unparseable`,
+           `W_DATE_UNPARSEABLE`. **No fallback to the filename date** (BR
+          -02, decision P2-4). |
+      45  | P-10 **Filename date** | A `YYYY-MM-DD` prefix of the file na
+          me is stored as `filename_date`. It is used **only** for orderi
+          ng (P-5). If it differs from a parsed meeting date → `W_DATE_FI
+          LENAME_MISMATCH` (the meeting date wins). |
+      46  | P-11 **Attendees** | Front-matter list, or the `Attendees:` v
+          alue split on `,` or `;`, then trimmed, with empty entries drop
+          ped. Each attendee becomes (or matches) a Person by full name,
+          case-insensitively. A missing attendee list → `W_ATTENDEES_MISS
+          ING`. |
+      47 -| P-12 **Re-ingest** | If the meeting's file name already exist
+         -s in the store with the same content hash → the meeting is unch
+         -anged. With a different hash → title, date, attendees, path and
+         - hash are updated, and existing occurrences of that meeting tha
+         -t are no longer found are marked `present = 0` (A-04). The owne
+         -r and due resolution of existing occurrences is not recalculate
+         -d. |                                                           
+      47 +| P-12 **Re-ingest** | `source_path` and `last_ingested_at` are
+         + refreshed on **every** ingest of the file. If the meeting's fi
+         +le name already exists in the store with the same content hash 
+         +→ nothing else changes. With a different hash → title, date, at
+         +tendees, path and hash are updated, and existing occurrences of
+         + that meeting that are no longer found are marked `present = 0`
+         + (A-04). The owner and due resolution of existing occurrences i
+         +s not recalculated. |                                          
+      48 
+      49  ### 1.4 Action extraction (X-1 … X-7)
+      50 
+
+● Update(C:\workspace\New folder\actiontrack\specs\functional-spec.md)
+  ⎿  Added 14 lines, removed 1 line
+      147 
+      148  ### 1.9 Warnings & skip reasons
+      149 
+      150 -Warnings go to stderr after the summary, as `file[:line]  CODE
+          -  message`. They never change the exit code.                  
+      150 +Warnings go to stderr after the summary. They never change the
+          + exit code.                                                   
+      151 
+      152 +- **Format.** Three columns: location (`file` or `file:line`),
+          + code, message. The location column is padded to the longest l
+          +ocation in this run's warning list, and the code column to the
+          + longest code in it. Columns are separated by exactly two spac
+          +es.                                                           
+      153 +- **Order.** Files in processing order (P-5). Within a file: m
+          +eeting-level warnings first (`W_FRONTMATTER`, then date warnin
+          +gs, then `W_ATTENDEES_MISSING`), then occurrence warnings by l
+          +ine. Within a line: owner warnings before due warnings.       
+      154 +- **Message templates** (`<…>` filled in):                    
+      155 +  - `W_OWNER_AMBIGUOUS`: `"<raw>" could be <A> or <B>; not ass
+          +igned`. With 3+ candidates: `<A>, <B> or <C>`.                
+      156 +  - `W_OWNER_ROSTER`: `"<raw>" resolved to <full name> (not in
+          + attendee list)`.                                             
+      157 +  - `W_OWNER_UNKNOWN`: `"<raw>" does not match any known perso
+          +n`.                                                           
+      158 +  - `W_DUE_UNKNOWN`: `due "<due_raw>" needs a meeting date; le
+          +ft unknown` when caused by D-14, otherwise `due "<due_raw>" ca
+          +nnot be resolved; left unknown`.                              
+      159 +  - `W_DATE_MISSING`: `no meeting date; relative due dates lef
+          +t unknown`.                                                   
+      160 +  - `W_DATE_UNPARSEABLE`: `meeting date "<raw>" not understood
+          +; relative due dates left unknown`.                           
+      161 +  - `W_ATTENDEES_MISSING`: `no attendee list`.                
+      162 +  - `W_EMPTY_TASK`: `action has no task text after the owner a
+          +nd due date; skipped`.                                        
+      163 +  - `W_REOPEN_IGNORED`: `item #<id> is already done; this unch
+          +ecked mention does not reopen it`.                            
+      164 +                                                              
+      165  | Code | Level | Raised by |
+      166  |---|---|---|
+      167  | `SKIP_EMPTY`, `SKIP_BINARY`, `SKIP_ENCODING`, `SKIP_UNREADAB
+           LE` | skip | P-4 |
+
+● Update(C:\workspace\New folder\actiontrack\specs\functional-spec.md)
+  ⎿  Added 1 line
+      172  | `W_OWNER_AMBIGUOUS`, `W_OWNER_UNKNOWN`, `W_OWNER_ROSTER` | o
+           ccurrence | O-4 … O-7 |
+      173  | `W_DUE_UNKNOWN`, `W_DUE_WEEKDAY`, `W_DUE_YEAR_ROLLED` | occu
+           rrence | T-6, D-2, D-3, D-14 |
+      174  | `W_REOPEN_IGNORED` | occurrence | M-5 |
+      175 +| `W_EMPTY_TASK` | occurrence | T-7 |                         
+      176 
+      177  ### 1.10 Report
+      178 
+
+● Update(C:\workspace\New folder\actiontrack\specs\functional-spec.md)
+  ⎿  Added 1 line, removed 1 line
+      222  | Rule | Behaviour |
+      223  |---|---|
+      224  | F-1 **Owner resolution** | Same as O-3 … O-5, with no meetin
+           g context: exact full name or alias → `First L.` → a first nam
+           e unique in the roster. 2+ matches → `E_OWNER_AMBIGUOUS` listi
+           ng the full names, exit 1. 0 matches → `E_OWNER_UNKNOWN`, exit
+            1. |
+      225 -| F-2 **Item selection** | Items with `status = open` where th
+          -e person is a **resolved owner**. Done, ambiguous and unassign
+          -ed items, and items where the person is only a collaborator, a
+          -re excluded (BR-07, BR-14). |                                 
+      225 +| F-2 **Item selection** | Items with `status = open` where th
+          +e person is a **resolved owner**, even if another co-owner tok
+          +en on the same item is ambiguous or unknown. Excluded: done it
+          +ems, items where the person appears only as an ambiguous candi
+          +date, unassigned items, and items where they are only a collab
+          +orator (BR-07, BR-14). |                                      
+      226  | F-3 **Nothing to send** | 0 items → `Nothing to follow up: <
+           name> has no open action items.`, exit 0, no Gmail contact. |
+      227  | F-4 **Recipient** | The email address of the person in the p
+           eople config (BR-13). Missing → `E_EMAIL_MISSING`, exit 1. |
+      228  | F-5 **Compose** | Subject and body as in [gmail-integration.
+           md §6](gmail-integration.md#6-draft-content). |
+
+● Update(C:\workspace\New folder\actiontrack\specs\functional-spec.md)
+  ⎿  Added 1 line, removed 1 line
+      227  | F-4 **Recipient** | The email address of the person in the p
+           eople config (BR-13). Missing → `E_EMAIL_MISSING`, exit 1. |
+      228  | F-5 **Compose** | Subject and body as in [gmail-integration.
+           md §6](gmail-integration.md#6-draft-content). |
+      229  | F-6 **Dry run** | `--dry-run` prints recipient, subject and
+           body. No Gmail contact, no store change, exit 0. |
+      230 -| F-7 **Duplicate guard** | The snapshot hash is compared with
+          - the last *created* draft for this person. If it is the same a
+          -nd `--force` is not given → `Draft already exists …`, exit 0, 
+          -no Gmail contact. If a *pending* (unconfirmed) record exists a
+          -nd `--force` is not given → `E_DRAFT_UNCONFIRMED`, exit 1. |  
+      230 +| F-7 **Duplicate guard** | Checked in this order: **(1)** a *
+          +pending* (unconfirmed) record exists for this person → without
+          + `--force`: `E_DRAFT_UNCONFIRMED`, exit 1; with `--force`: mar
+          +k it abandoned and continue. **(2)** The snapshot hash equals 
+          +that of the person's *created* draft → without `--force`: `A d
+          +raft with the same N items already exists …`, exit 0, no Gmail
+          + contact. |                                                   
+      231  | F-8 **Create** | Write a pending record → call the draft too
+           l → on success, mark the record created with the Gmail draft I
+           D (and mark the previous record superseded) → print the draft
+           ID, exit 0. |
+      232  | F-9 **Failure** | Classified as in [gmail-integration.md §8]
+           (gmail-integration.md#8-failure-handling); exit 1 for config e
+           rrors, exit 2 for runtime/external errors. Never leaves a *cre
+           ated* record without a confirmed draft. |
+      233 
+
+● Update(C:\workspace\New folder\actiontrack\specs\functional-spec.md)
+  ⎿  Added 3 lines, removed 1 line
+      284  | E43 | Missing email for owner | — | `E_EMAIL_MISSING`, exit
+           1 | F-4 |
+      285  | E44 | Completed items in follow-up | Priya Nair's #1, #47 (d
+           one) | Excluded | F-2, BR-07 |
+      286  | E45 | Path with spaces / parentheses | `notes (1)` | Works |
+            P-1 |
+      287 -| E46 | Two notes on the same date | 09-09 pair, 09-30 pair | 
+          -Ordered by file name | P-5 |                                  
+      287 +| E46 | Two notes on the same date | 09-30 pair (`q4-offsite` 
+          +before `standup`); in the 09-09 pair one file is skipped as em
+          +pty | Ordered by file name | P-5 |                            
+      288 +| E49 | Empty task after parsing | — (synthetic `Sam to by Fri
+          +day`) | Occurrence skipped with `W_EMPTY_TASK`; the rest of th
+          +e ingest continues | T-7, BR-06 |                             
+      289 +| E50 | Co-owned item with an ambiguous co-owner | — (syntheti
+          +c `Anita & Priya to …` with both Priyas present) | Item `owner
+          +_status = ambiguous`; listed; included in Anita's follow-up an
+          +d `--owner "Anita Desai"`; in neither Priya's | O-8, F-2, BR-1
+          +4 |                                                           
+      290  | E47 | Same file name ingested from another folder | — | Trea
+           ted as a new version of that meeting (P-12) | A-03 |
+      291  | E48 | Confidential discussion text | security review | Never
+            copied into an email | NFR-08 |
+
+● Agent "Independent spec consistency review" finished · 38s
+
+● functional-spec.md is fixed. Next: the other five specs.
+
+● Update(C:\workspace\New folder\actiontrack\specs\requirements.md)
+  ⎿  Added 1 line, removed 1 line
+      43  ### 3.1 Ingest
+      44  | ID | Requirement |
+      45  |---|---|
+      46 -| FR-ING-01 | Accept one folder path, which may contain spaces 
+         -or parentheses. Scan only its top-level `*.md` files (case-inse
+         -nsitive extension). Other files are reported as *ignored*. |   
+      46 +| FR-ING-01 | Accept one folder path, which may contain spaces 
+         +or parentheses. Scan only its top-level `*.md` files (case-inse
+         +nsitive extension). Other files and subdirectories are reported
+         + as *ignored*; hidden entries (leading `.`) are skipped silentl
+         +y. |                                                           
+      47  | FR-ING-02 | Classify each `.md` file as ingestable, or skippe
+          d with a reason: empty, binary (contains NUL bytes), not valid
+          UTF-8, or unreadable. Skipping a file never stops the run (BR-0
+          6). |
+      48  | FR-ING-03 | Extract meeting metadata (title, meeting date, at
+          tendees) from YAML front matter or `Title`/`# Meeting:`/`Date:`
+          /`Attendees:` lines. Each field may be missing. |
+      49  | FR-ING-04 | Extract action occurrences from task-list items (
+          bullets `-` `*` `+`, any depth, `[ ]` `[x]` `[X]`) anywhere in
+          the note, from `ACTION:` lines, and from tables with *Owner* an
+          d *Action* columns. |
+
+● Update(C:\workspace\New folder\actiontrack\specs\requirements.md)
+  ⎿  Added 1 line, removed 1 line
+      45  |---|---|
+      46  | FR-ING-01 | Accept one folder path, which may contain spaces
+          or parentheses. Scan only its top-level `*.md` files (case-inse
+          nsitive extension). Other files and subdirectories are reported
+           as *ignored*; hidden entries (leading `.`) are skipped silentl
+          y. |
+      47  | FR-ING-02 | Classify each `.md` file as ingestable, or skippe
+          d with a reason: empty, binary (contains NUL bytes), not valid
+          UTF-8, or unreadable. Skipping a file never stops the run (BR-0
+          6). |
+      48 -| FR-ING-03 | Extract meeting metadata (title, meeting date, at
+         -tendees) from YAML front matter or `Title`/`# Meeting:`/`Date:`
+         -/`Attendees:` lines. Each field may be missing. |              
+      48 +| FR-ING-03 | Extract meeting metadata (title, meeting date, at
+         +tendees) from YAML front matter, or from the `#` heading (`# Me
+         +eting: <title>`) and `Date:`/`Attendees:` lines. Each field may
+         + be missing. |                                                 
+      49  | FR-ING-04 | Extract action occurrences from task-list items (
+          bullets `-` `*` `+`, any depth, `[ ]` `[x]` `[X]`) anywhere in
+          the note, from `ACTION:` lines, and from tables with *Owner* an
+          d *Action* columns. |
+      50  | FR-ING-05 | Ignore checkbox-like text inside blockquotes, cod
+          e blocks and HTML comments, and do not extract tasks from prose
+          . |
+      51  | FR-ING-06 | Split each occurrence into owner expression, task
+           text and due expression. Resolve the owner (BR-03, BR-04) and
+          the due date (BR-01, BR-02). |
+
+● Update(C:\workspace\New folder\actiontrack\specs\requirements.md)
+  ⎿  Added 1 line, removed 1 line
+      78  | ID | Requirement |
+      79  |---|---|
+      80  | FR-FUP-01 | Resolve `<owner>` to exactly one person: full nam
+          e, configured alias, `First L.`, or a first name that is unique
+          . Ambiguous or unknown names are errors (exit 1) that list the
+          candidates. |
+      81 -| FR-FUP-02 | Select the person's **open** items where they are
+         - an owner (including co-owned items). Exclude done, ambiguous a
+         -nd unassigned items (BR-07, BR-14). |                          
+      81 +| FR-FUP-02 | Select the person's **open** items where they are
+         + a resolved owner, including co-owned items. Exclude done items
+         +, items where they appear only as an ambiguous candidate, unass
+         +igned items and collaborator-only items (BR-07, BR-14). |      
+      82  | FR-FUP-03 | If there are no open items, print a message, crea
+          te no draft and exit 0. |
+      83  | FR-FUP-04 | Take the recipient address only from the people c
+          onfig (BR-13). A missing address is an error (exit 1). |
+      84  | FR-FUP-05 | Compose one plain-text email listing each item's
+          ID, task, due date (or *not set* / *unknown*), overdue marker a
+          nd source meetings. It contains no discussion text from the not
+          es. |
+
+● Update(C:\workspace\New folder\actiontrack\specs\requirements.md)
+  ⎿  Added 1 line, removed 1 line
+       7  | Baseline | Phase 1 discovery (`Downloads\notes (1)\docs\actio
+          ntrack-discovery.md`, approved 2026-12-01) |
+       8  | Related specs | [functional-spec](functional-spec.md) · [data
+          -model](data-model.md) · [architecture](architecture.md) · [cli
+          -interface](cli-interface.md) · [gmail-integration](gmail-integ
+          ration.md) · [acceptance-criteria](acceptance-criteria.md) |
+       9 
+      10 -Requirement IDs defined here (FR-*, NFR-*, BR-*, C-*, A-*) are 
+         -referenced by every other spec. [acceptance-criteria.md](accept
+         -ance-criteria.md) maps each one to at least one test.          
+      10 +Requirement IDs defined here (FR-*, NFR-*, BR-*, C-*, A-*) are 
+         +referenced by every other spec. [acceptance-criteria.md §9](acc
+         +eptance-criteria.md#9-traceability-matrix) maps every FR, BR, N
+         +FR and C to at least one test. Assumptions (A-*) are either tes
+         +ted or explicitly marked as untested premises.                 
+      11 
+      12  ---
+      13 
+
+● Update(C:\workspace\New folder\actiontrack\specs\requirements.md)
+  ⎿  Added 1 line, removed 1 line
+      181  | P2-2 | Store engine | **SQLite via Node's built-in `node:sql
+           ite`** (no native build; the engine enforces UNIQUE/FK/CHECK).
+            Its "experimental" warning is suppressed in the CLI entry poi
+           nt only. Alternative: a JSON file with the constraints enforce
+           d in code. |
+      182  | P2-3 | Follow-up when the owner's items **changed** since th
+           e last draft | Create a new draft and mark the previous one *s
+           uperseded* in the store, and tell the user the old draft can b
+           e deleted in Gmail (the integration cannot update or delete dr
+           afts). |
+      183  | P2-4 | Notes whose date is missing or unparseable (`untitled
+           .md`, `sales-pipeline` "sometime last week") | Meeting date is
+            **unknown**, so relative dues in that note are **unknown** (B
+           R-02). The filename date is used only for ordering, never for
+           date resolution. *(This revises discovery Q13, which inferred
+           the date from the filename.)* |
+      184 -| P2-5 | Remaining discovery defaults (Q11–Q18) | Group owners
+          - are unassigned. Co-owners each get the item. `list --all/--ow
+          -ner`. Store in `~/.actiontrack` (`ACTIONTRACK_HOME` overrides)
+          -. Extract items from any section. Non-recursive scan. If a not
+          -e has no attendee list, a first name that is unique in the who
+          -le roster resolves, with a warning. |                         
+      184 +| P2-5 | Remaining discovery defaults (Q11–Q18) | Group owners
+          + are unassigned. Co-owners each get the item. `list --all/--ow
+          +ner`. Store in `~/.actiontrack` (`ACTIONTRACK_HOME` overrides)
+          +. Extract items from any section. Non-recursive scan. If an ow
+          +ner's first name matches no attendee of that meeting (or the n
+          +ote has no attendee list), a first name that is unique in the 
+          +whole roster resolves, with a warning (O-5). |                
+      185  | P2-6 | Two `followup` flags | `--dry-run` (preview without G
+           mail) and `--force` (create a draft despite an unchanged snaps
+           hot or an unconfirmed earlier attempt). |
+
+● Update(C:\workspace\New folder\actiontrack\specs\data-model.md)
+  ⎿  Added 1 line, removed 1 line
+      320  - I-2 `status = 'done'` if any occurrence has `checked = 1` (a
+           nd it is never reverted; BR-10).
+      321  - I-3 The item's due fields equal those of its latest due-stat
+           ing occurrence (M-6).
+      322  - I-4 `owner_status` agrees with its `item_owners` rows (O-8).
+      323 -- I-5 Nothing is ever deleted. There is no delete code path; f
+          -oreign keys are `RESTRICT`.                                   
+      323 +- I-5 No person, meeting, occurrence or action item is ever de
+          +leted; foreign keys are `RESTRICT`. The **only** `DELETE` in t
+          +he codebase removes a `followup_drafts` row in state `pending`
+          + after a *definite* Gmail failure (the draft provably does not
+          + exist). Every other ledger row is kept and only changes state
+          +.                                                             
+      324 
+      325  **Follow-up draft state machine:**
+      326 
+
+● Update(C:\workspace\New folder\actiontrack\specs\architecture.md)
+  ⎿  Added 1 line, removed 1 line
+      149  | **Warning** (value, not thrown) | 0 | `W_OWNER_AMBIGUOUS`, `
+           SKIP_BINARY` | Collected in the report and printed to stderr;
+           processing continues (BR-06) |
+      150  | **UserError** | 1 | `E_FOLDER`, `E_ID_NOT_FOUND`, `E_OWNER_A
+           MBIGUOUS`, `E_EMAIL_MISSING`, `E_CONFIG`, `E_GMAIL_CONFIG`, `E
+           _DRAFT_UNCONFIRMED`, usage errors | Thrown, caught in `cli.ts`
+           , printed as `actiontrack: <message>` + hint |
+      151  | **ExternalError** | 2 | `E_STORE`, `E_GMAIL_UNAVAILABLE`, `E
+           _GMAIL_TOOL`, `E_GMAIL_TIMEOUT` | As above. The DB transaction
+            is rolled back; the draft ledger follows [gmail-integration.m
+           d §8](gmail-integration.md#8-failure-handling) |
+      152 -| **Unexpected** | 2 | bugs | `actiontrack: internal error (E_
+          -INTERNAL)`. Stack trace only with `ACTIONTRACK_DEBUG=1` |     
+      152 +| **Unexpected** | 2 | bugs | `actiontrack: unexpected error (
+          +E_INTERNAL)` + `  hint: set ACTIONTRACK_DEBUG=1 for details`. 
+          +Stack trace only with `ACTIONTRACK_DEBUG=1` |                 
+      153 
+      154  Rules:
+      155  - Malformed **input** is never an exception. Parsers return re
+           sults with warnings, and only scanning decides to skip a file.
+
+● Update(C:\workspace\New folder\actiontrack\specs\cli-interface.md)
+  ⎿  Added 1 line, removed 1 line
+      289  | `E_GMAIL_UNAVAILABLE` | 2 | could not start or connect to th
+           e Gmail MCP server |
+      290  | `E_GMAIL_TOOL` | 2 | the Gmail MCP server reported an error
+           (e.g. not authorised) |
+      291  | `E_GMAIL_TIMEOUT` | 2 | no response from the Gmail MCP serve
+           r within 30 s |
+      292 -| `E_INTERNAL` | 2 | unexpected error (set ACTIONTRACK_DEBUG=1
+          - for details) |                                               
+      292 +| `E_INTERNAL` | 2 | unexpected error (E_INTERNAL); hint: set 
+          +ACTIONTRACK_DEBUG=1 for details |                             
+      293 
+      294  ## 6. Exit codes
+      295 
+
+● Update(C:\workspace\New folder\actiontrack\specs\gmail-integration.md)
+  ⎿  Added 1 line, removed 1 line
+      134  | Excluded | Done items (BR-07), ambiguous and unassigned item
+           s, collaborator-only items (BR-14), **any discussion text** (N
+           FR-08) |
+      135  | No open items | No draft (F-3) |
+      136 
+      137 -**Snapshot hash** = SHA-256 of canonical JSON `{recipient, ite
+          -ms: [{id, task, dueStatus, dueDate, dueRaw}] sorted by id}`. I
+          -t deliberately leaves out "as of" and overdue markers, so re-r
+          -unning on a later day with the same items does not count as a 
+          -change.                                                       
+      137 +**Snapshot hash** = SHA-256 of canonical JSON `{recipient, sub
+          +ject, items: [{id, task, dueStatus, dueDate, dueRaw, sharedWit
+          +h: [names], sources: ["file:line", …]}] sorted by id}`. It cov
+          +ers everything in the body **except** the date-dependent parts
+          + ("as of", `(overdue)`, `(due today)`). Any content change (a 
+          +new source meeting, a changed co-owner, a slipped due date) th
+          +erefore counts as a change, while re-running on a later day wi
+          +th the same items does not.                                   
+      138 
+      139  ## 7. Draft creation behaviour
+      140 
+● Update(C:\workspace\New folder\actiontrack\specs\gmail-integration.md)
+  ⎿  Added 1 line, removed 1 line
+      131  | Due line | `YYYY-MM-DD`, adding ` (overdue)` when BR-08 hold
+           s or ` (due today)` when due = today · `unknown ("<due_raw>")`
+            · `not set` |
+      132  | From lines | One per **present** occurrence, oldest first: `
+           <meeting title>, <meeting date or "date unknown"> (<file>:<lin
+           e>)` |
+      133  | Co-owned | Adds `   Shared with: <other owners>` |
+      134 -| Excluded | Done items (BR-07), ambiguous and unassigned item
+          -s, collaborator-only items (BR-14), **any discussion text** (N
+          -FR-08) |                                                      
+      134 +| Excluded | Done items (BR-07); items where this person is on
+          +ly an ambiguous candidate; unassigned items; collaborator-only
+          + items (BR-14); **any discussion text** (NFR-08). A co-owned i
+          +tem where this person is a resolved owner is included even if 
+          +another co-owner is ambiguous. |                              
+      135  | No open items | No draft (F-3) |
+      136 
+      137  **Snapshot hash** = SHA-256 of canonical JSON `{recipient, sub
+           ject, items: [{id, task, dueStatus, dueDate, dueRaw, sharedWit
+           h: [names], sources: ["file:line", …]}] sorted by id}`. It cov
+           ers everything in the body **except** the date-dependent parts
+            ("as of", `(overdue)`, `(due today)`). Any content change (a
+           new source meeting, a changed co-owner, a slipped due date) th
+           erefore counts as a change, while re-running on a later day wi
+           th the same items does not.
+
+● I'm regenerating the two console examples in cli-interface.md (the warning
+  block and the list excerpt) with a script so the column padding is exact.
+  · summary
+
+  Ran 2 shell commands (ctrl+o to expand)
+
+● The cli-interface.md examples now match the format rules. I'm updating
+  acceptance-criteria.md next, adding scenarios for the clarified rules and the
+  traceability gaps the reviewer flagged. · summary
+
+● Update(C:\workspace\New folder\actiontrack\specs\acceptance-criteria.md)
+  ⎿  Added 3 lines
+      107  | AC-ING-21 | P | ingest into two fresh homes | Identical tabl
+           e contents, apart from `*_at` timestamps | NFR-01 |
+      108  | AC-ING-22 | E | folder path containing spaces and parenthese
+           s (`notes (copy)`) | Works as AC-ING-01 | NFR-10 |
+      109  | AC-ING-23 | E | `ACTIONTRACK_HOME` points at a corrupt (non-
+           SQLite) `actiontrack.db` | `E_STORE`, exit 2; the file is not
+           overwritten | NFR-04 |
+      110 +| AC-ING-24 | P | after AC-ING-01 and after AC-ING-16 | Invari
+          +ants hold: I-1 every item has ≥ 1 occurrence; I-2 status equal
+          +s "any occurrence checked or CLI done"; I-3 item due fields eq
+          +ual the latest due-stating occurrence; I-4 `owner_status` agre
+          +es with `item_owners`; I-5 no person, meeting, occurrence or i
+          +tem row count ever decreases | data-model §7 |                
+      111 +| AC-ING-25 | E | synthetic note with `- [ ] Sam to by Friday`
+          + plus a valid line | `W_EMPTY_TASK` on the first line; the val
+          +id line is ingested; exit 0 | T-7, BR-06 |                    
+      112 +| AC-ING-26 | E | after AC-ING-17 | Every meeting's `source_pa
+          +th` points into the second folder (refreshed even though the c
+          +ontent is unchanged) | P-12 |                                 
+      113 
+      114  ### 2.4 Due-date resolution (unit, rules D-1 … D-14, T-6)
+      115 
+
+● Update(C:\workspace\New folder\actiontrack\specs\acceptance-criteria.md)
+  ⎿  Added 2 lines
+      160  | AC-OWN-10 | any | text with no `X to` prefix (`Book the venu
+           e`) | unassigned, label null, task = full text |
+      161  | AC-OWN-11 | Ana Lima | `Bob` | unknown, `W_OWNER_UNKNOWN` |
+      162  | AC-OWN-12 | people.json alias `PN` → Priya Nair | `PN` | Pri
+           ya Nair |
+      163 +| AC-OWN-13 | Ana Lima | `Need to fix the build` | owner `Need
+          +` → unknown + `W_OWNER_UNKNOWN` (surfaced, not dropped) |     
+      164 +| AC-OWN-14 | Priya Shah listed before Priya Nair (09-17) | `P
+          +riya` | candidates stored and shown as `Priya Nair\|Priya Shah
+          +` (alphabetical) |                                            
+      165 
+      166  ---
+      167 
+
+● Update(C:\workspace\New folder\actiontrack\specs\acceptance-criteria.md)
+  ⎿  Added 4 lines, removed 1 line
+      219  | AC-FUP-16 | E | `--force` with an unchanged snapshot | 1 cal
+           l; previous `superseded` | P2-6 |
+      220  | AC-FUP-17 | S | `followup "Sam Okafor"` | Body contains none
+            of: `pen-test`, `Forty-one customers`, `Discussion`, `idempot
+           ency key` (discussion text), nor any other person's email | NF
+           R-08, R-5 |
+      221  | AC-FUP-18 | E | today = 2026-10-09; `followup Sam` | #64 and
+            #78 (due 2026-10-09) show `(due today)`; #28 shows `(overdue)
+           ` | BR-08 |
+      222 -| AC-FUP-19 | N | `gmail-mcp.json` with a bad `command` (stub 
+          -not found) | `E_GMAIL_UNAVAILABLE`; exit 2; no ledger row | §8
+          - |                                                            
+      222 +| AC-FUP-19 | N | `gmail-mcp.json` with a bad `command` (stub 
+          +not found) | `E_GMAIL_UNAVAILABLE`; exit 2; no ledger row | gm
+          +ail §8 |                                                      
+      223 +| AC-FUP-20 | E | synthetic `Anita & Priya to prepare X` where
+          + both Priyas attend | Item ambiguous; included in Anita Desai'
+          +s draft (with `Shared with: Priya? (Priya Nair\|Priya Shah)`);
+          + in neither Priya's draft | F-2, BR-14, E50 |                 
+      224 +| AC-FUP-21 | E | AC-FUP-01; a new note restates #45 (adds a s
+          +ource); `followup "Priya Nair"` | Snapshot changed → 1 new dra
+          +ft; previous `superseded` | gmail §6 snapshot hash |          
+      225 +| AC-FUP-22 | E | pending row exists **and** an identical crea
+          +ted draft exists; run without `--force` | `E_DRAFT_UNCONFIRMED
+          +`, exit 1 (the pending check comes first) | F-7 |             
+      226 
+      227  ## 6. Gmail safety
+      228 
+
+● Update(C:\workspace\New folder\actiontrack\specs\acceptance-criteria.md)
+  ⎿  Added 1 line, removed 1 line
+      233  | AC-SAFE-03 | S | `draftTool.name = "draft_and_send"` | `E_GM
+           AIL_CONFIG` (contains "send") | S-2 |
+      234  | AC-SAFE-04 | S | stub's `draft_email` schema includes `send:
+            boolean` | `E_GMAIL_CONFIG` after `tools/list`; no `tools/cal
+           l`; pending row deleted | S-3 |
+      235  | AC-SAFE-05 | S | `staticArguments: {"send": true}` | `E_GMAI
+           L_CONFIG` at config validation | S-4 |
+      236 -| AC-SAFE-06 | S | successful run against the stub | The stub 
+          -log shows exactly `initialize`, `tools/list`, one `tools/call(
+          -draft_email)`; the client declared no capabilities | S-1, S-7 
+          -|                                                             
+      236 +| AC-SAFE-06 | S | successful run against the stub | The stub 
+          +log shows exactly these **requests**: `initialize`, `tools/lis
+          +t`, one `tools/call(draft_email)`. The only **notification** f
+          +rom the client is `notifications/initialized`. The client decl
+          +ared no capabilities | S-1, S-7 |                             
+      237  | AC-SAFE-07 | S | import `followup/gateway.ts` | Runtime expo
+           rts are only `McpDraftGateway` (whose public method is only `c
+           reateDraft`) and types | S-5 |
+      238  | AC-SAFE-08 | S | every successful `followup` output | Contai
+           ns `NOT been sent` | S-8 |
+      239  | AC-SAFE-09 | S | `package.json` dependencies | No Gmail REST
+           /SMTP/mail-sending packages | S-6 |
+
+● Update(C:\workspace\New folder\actiontrack\specs\acceptance-criteria.md)
+  ⎿  Added 2 lines, removed 2 lines
+      244  |---|---|---|---|---|
+      245  | AC-NFR-01 | P | gateway factory replaced with one that throw
+           s if constructed | `ingest`, `list`, `done`, `followup --dry-r
+           un` all succeed (no network path) | NFR-06 |
+      246  | AC-NFR-02 | P | `--help` on the top level and each command |
+            Exit 0; output matches cli-interface §3/§4 | NFR-12 |
+      247 -| AC-NFR-03 | P | 500 synthetic notes | `ingest` < 2 s; `list`
+          - < 300 ms (CI warning threshold, not a hard failure) | NFR-11 
+          -|                                                             
+      248 -| AC-NFR-04 | P | run the suite on Windows and Linux CI | Iden
+          -tical results; CRLF fixture passes | NFR-10 |                 
+      247 +| AC-NFR-03 | P | 500 synthetic notes | `ingest` < 2 s; `list`
+          + and `done` < 300 ms each (CI warning threshold, not a hard fa
+          +ilure) | NFR-11 |                                             
+      248 +| AC-NFR-04 | P | run the suite on Windows, macOS and Linux CI
+          + | Identical results; CRLF fixture passes | NFR-10 |          
+      249  | AC-NFR-05 | N | `ACTIONTRACK_DEBUG` unset; force `E_INTERNAL
+           ` | One-line error without a stack; exit 2 | NFR-04 |
+      250  | AC-NFR-06 | S | `gmail-mcp.json` `env` contains a secret; an
+           y error path | The secret never appears in stdout or stderr |
+           NFR-09 |
+      251  | AC-NFR-07 | P | import-boundary test | Pure modules import n
+           o `fs`, `node:sqlite` or MCP SDK; nothing outside `db/` contai
+           ns SQL | NFR-14, architecture §2 |
+
+● Update(C:\workspace\New folder\actiontrack\specs\acceptance-criteria.md)
+  ⎿  Added 3 lines
+      249  | AC-NFR-05 | N | `ACTIONTRACK_DEBUG` unset; force `E_INTERNAL
+           ` | One-line error without a stack; exit 2 | NFR-04 |
+      250  | AC-NFR-06 | S | `gmail-mcp.json` `env` contains a secret; an
+           y error path | The secret never appears in stdout or stderr |
+           NFR-09 |
+      251  | AC-NFR-07 | P | import-boundary test | Pure modules import n
+           o `fs`, `node:sqlite` or MCP SDK; nothing outside `db/` contai
+           ns SQL | NFR-14, architecture §2 |
+      252 +| AC-NFR-08 | P | `npm run build` and `npm run lint` | `tsc` s
+          +ucceeds with `strict: true`, ESM output, Node ≥ 24 engine; oxl
+          +int clean | C-01 |                                            
+      253 +| AC-NFR-09 | S | run every command from inside the repo with 
+          +`ACTIONTRACK_HOME` set to a temp dir | No file is created or c
+          +hanged inside the repo or `notes/`; `actiontrack.db` exists on
+          +ly in the temp home | C-04, C-05 |                            
+      254 +| AC-NFR-10 | P | stdout vs stderr in AC-ING-01 | Summary on s
+          +tdout; warnings and skip notices on stderr | NFR-12 |         
+      255 
+      256  ## 8. Business-rule checklist (Phase 2 brief)
+      257 
+
+● Update(C:\workspace\New folder\actiontrack\specs\acceptance-criteria.md)
+  ⎿  Added 13 lines
+      315  | NFR-12 | AC-NFR-02, AC-LST-13 |
+      316  | NFR-13 | §1 conventions, AC-FUP-* (fake gateway) |
+      317  | NFR-14 | AC-NFR-07 |
+      318 +| C-01 | AC-NFR-08 |                                          
+      319 +| C-02 | AC-SAFE-06, AC-FUP-19 |                              
+      320 +| C-03 | AC-SAFE-01…09 |                                      
+      321 +| C-04 | AC-ING-06, AC-DON-09, AC-NFR-09 |                    
+      322 +| C-05 | AC-NFR-09 |                                          
+      323 +| A-01 | *Untested premise* (single process). Only the safe-fa
+          +ilure part is covered: a second writer gets `E_STORE` (archite
+          +cture §7) |                                                   
+      324 +| A-02 | AC-ING-01 (9 people from attendee lists) |           
+      325 +| A-03 | AC-ING-17, AC-ING-26 |                               
+      326 +| A-04 | AC-ING-16 |                                          
+      327 +| A-05 | *Premise* behind BR-01; verified indirectly by AC-DAT
+          +E-* |                                                         
+      328 +| A-06 | AC-LST-10, AC-FUP-18 (injected "today") |            
+      329 +| A-07 | *Untested premise* (trust in the external MCP server)
+          +; mitigated by AC-SAFE-02…06 |                                
+      330 +| Data-model invariants I-1…I-5 | AC-ING-24 |                 
+
+● Update(C:\workspace\New folder\actiontrack\specs\acceptance-criteria.md)
+  ⎿  Added 1 line, removed 1 line
+      312  | NFR-09 | AC-NFR-06 |
+      313  | NFR-10 | AC-ING-22, AC-NFR-04, AC-ING-09 |
+      314  | NFR-11 | AC-NFR-03 |
+      315 -| NFR-12 | AC-NFR-02, AC-LST-13 |                             
+      315 +| NFR-12 | AC-NFR-02, AC-NFR-10, AC-LST-13 |                  
+      316  | NFR-13 | §1 conventions, AC-FUP-* (fake gateway) |
+      317  | NFR-14 | AC-NFR-07 |
+      318  | C-01 | AC-NFR-08 |
+
+● All the fixes are in. Now a final mechanical check: links and anchors,
+  requirement IDs that are referenced but never defined, matrix coverage, and
+  leftovers of the old wording.
+
+  Called ccd_turn, ran 1 shell command (ctrl+o to expand)
+
+● Phase 2 is written. The project is at C:\workspace\New folder\actiontrack,
+  with the seven specs, a CLAUDE.md for future sessions, a minimal package.json,
+  and git initialised with nothing committed. No application code has been
+  written.
+
+  What's in it
+  - requirements.md
+    (../../../workspace/New%20folder/actiontrack/specs/requirements.md):
+    numbered requirements and business rules, scope and out-of-scope, and a
+    decision log listing what's approved and what's still pending.
+  - functional-spec.md
+    (../../../workspace/New%20folder/actiontrack/specs/functional-spec.md): the
+    exact rules for parsing, owners, dates and merging, and 50 edge cases, each
+    tied to a real line in the notes.
+  - data-model.md
+    (../../../workspace/New%20folder/actiontrack/specs/data-model.md): a SQLite
+    schema whose constraints enforce the business rules, and the
+    duplicate-matching key.
+  - architecture.md
+    (../../../workspace/New%20folder/actiontrack/specs/architecture.md),
+    cli-interface.md
+    (../../../workspace/New%20folder/actiontrack/specs/cli-interface.md),
+    gmail-integration.md
+    (../../../workspace/New%20folder/actiontrack/specs/gmail-integration.md):
+    how the code is split up, the exact console output and exit codes, and the
+    drafts-only Gmail design. That design enforces "never send" in four ways: in
+    the code's design, in config checks, at runtime, and in tests.
+  - acceptance-criteria.md
+    (../../../workspace/New%20folder/actiontrack/specs/acceptance-criteria.md):
+    the expected results for the 36 notes (119 action lines, 96 items, 17
+    warnings, 59 overdue), plus positive, negative, edge-case and safety tests.
+    Every requirement maps to at least one test.
+
+  How I checked it
+  - An independent reviewer recomputed everything from the notes using only the
+    written rules. Every number, ID and due date matched.
+  - It also found 23 places where the wording, read literally, wouldn't produce
+    those results, or where two documents disagreed. For example, the warning
+    count would have come out at 15, and the rule against deleting rows
+    contradicted the draft ledger, which does delete one kind of row. All 23 are
+    fixed.
+  - An automated check finds no broken links, no undefined requirement IDs and
+    no gaps in the traceability matrix.
+  - The notes in notes/ are byte-identical copies, and a .gitattributes file
+    stops git from changing their line endings.
+
+  Two choices I made while fixing the review findings:
+  - A shared task where one co-owner is ambiguous ("Anita & Priya" with both
+    Priyas present) still goes into Anita's follow-up, and into neither Priya's.
+  - An unrecognised capitalised word in the owner position, such as "Need to fix
+    X", becomes an unknown owner with a warning, so it's visible rather than
+    silently dropped.
+
+  Say if you'd prefer either one the other way.
+
+  Six decisions waiting for your approval (the specs currently follow the
+  recommended option for each):
+  1. P2-1 Gmail through MCP. Your Phase 2 brief asks for MCP, which replaces the
+     REST approach approved in Phase 1. The CLI would launch a local Gmail MCP
+     server and call only its draft tool. You still need to pick that server;
+     the specs list what it must support.
+  2. P2-2 Storage. Use Node's built-in SQLite. It needs no extra install and
+     enforces the constraints, but it prints an "experimental" warning that the
+     CLI would hide.
+  3. P2-3 Follow-up after items change. Create a new draft and tell you the old
+     one can be deleted in Gmail. The design can't update or delete drafts.
+  4. P2-4 Notes without a usable date (untitled.md, and "sometime last week").
+     The meeting date is unknown, so relative due dates in them stay unknown.
+     This replaces the Phase 1 default of taking the date from the filename, to
+     satisfy your "never guess" rule.
+  5. P2-5 The remaining defaults from discovery. Group owners are unassigned,
+     co-owners each get the item, list has --all and --owner, the store lives in
+     ~/.actiontrack, and folders aren't scanned recursively.
+  6. P2-6 Two extra followup flags. --dry-run previews without contacting Gmail,
+     and --force creates a draft even when an identical one exists or an
+     earlier attempt is unconfirmed.
+
+> Approve all six
+
+  Read 1 file, called ccd_turn, ran 3 shell commands (ctrl+o to expand)
+
+● Write(~\.claude\projects\C--workspace-New-folder-new\memory\actiontrack-projec
+       t.md)
+  ⎿  Added 8 lines, removed 9 lines
+       1  ---
+       2  name: actiontrack-project
+       3 -description: actiontrack CLI is being built in approval-gated p
+         -hases; discovery doc location and approved decisions           
+       3 +description: "actiontrack CLI built in approval-gated phases; w
+         +here discovery doc and approved specs live, and key approved de
+         +cisions"                                                       
+       4  metadata:
+       5    node_type: memory
+       6    type: project
+       7    originSessionId: e2817367-f712-4738-b05c-ed38d522be29
+       8 -  modified: 2026-12-01T11:13:28.043Z                           
+       8 +  modified: 2026-12-01T11:33:49.451Z                           
+       9  ---
+      10 
+      11 -The user is building `actiontrack`, a Node/TypeScript CLI (inge
+         -st/list/done/followup over Markdown meeting notes, with Gmail d
+         -rafts only and never sends) in phases, each gated on their appr
+         -oval: discovery → specification → implementation.              
+      11 +The user is building `actiontrack`, a Node/TypeScript CLI (inge
+         +st/list/done/followup over Markdown meeting notes, with Gmail *
+         +*drafts only**, never sends) in phases, each gated on their exp
+         +licit approval: discovery → specification → implementation. The
+         +y send each phase's brief as a pasted prompt.                  
+      12 
+      13 -- Discovery doc (approved 2026-12-01): `C:\Users\nikita.chorage
+         -_codit\Downloads\notes (1)\docs\actiontrack-discovery.md`. Inpu
+         -t notes are in `...\notes (1)\notes\`.                         
+      14 -- Approved: the doc is the requirements baseline (no other scen
+         -ario doc exists). The project goes in `C:\workspace\New folder\
+         -actiontrack`, not the unrelated React app in `New folder\new`. 
+         -Gmail is reached through the REST API with code restricted to d
+         -rafts. Recipient emails come from `people.json`.               
+      13 +- Phase 1 discovery approved 2026-12-01: `C:\Users\nikita.chora
+         +ge_codit\Downloads\notes (1)\docs\actiontrack-discovery.md`.   
+      14 +- Phase 2 specs approved 2026-12-01 (all decisions P2-1…P2-6): 
+         +project at `C:\workspace\New folder\actiontrack`, with `specs/`
+         + (7 docs, normative), `CLAUDE.md`, and `notes/` (golden fixture
+         +s, byte-identical, `.gitattributes -text`). Git initialised, no
+         + commits yet. Phase 3 (implementation) has not started.        
+      15 +- Key decisions: Gmail through a local **Gmail MCP server** (th
+         +e CLI is an MCP client, calling the draft tool only; this repla
+         +ced the Phase 1 REST approval); store in built-in `node:sqlite`
+         +; notes with a missing or unparseable date give unknown relativ
+         +e due dates (no filename fallback); emails only from `people.js
+         +on`.                                                           
+      16 
+      16 -- Phase 2 (started 2026-12-01): the project exists at `C:\works
+         -pace\New folder\actiontrack` (git init, no commits). It contain
+         -s `specs/` (7 docs), `CLAUDE.md`, and `notes/`, the golden fixt
+         -ures, which are byte-identical and protected by `.gitattributes
+         -`. Pending decisions are listed in specs/requirements.md §7.2 (
+         -P2-1 Gmail via MCP vs the earlier REST approval, P2-2 node:sqli
+         -te, …).                                                        
+      17 -                                                               
+      18 -**Why:** the user wants explicit sign-off before each phase and
+         - no silent assumptions.                                        
+      19 -**How to apply:** don't start the next phase until they say so;
+         - check the doc's §8 decision record before re-asking settled qu
+         -estions.                                                       
+      17 +**Why:** the user wants sign-off before each phase and no silen
+         +t assumptions.                                                 
+      18 +**How to apply:** don't start implementation until they say so;
+         + treat specs/requirements.md §7 as the settled decision log rat
+         +her than re-asking.                                            
+
+  Called ccd_turn, ran 1 shell command (ctrl+o to expand)
+
+● The Phase 2 specification is approved and recorded.
+
+  - Decision log: requirements.md
+    (../../../workspace/New%20folder/actiontrack/specs/requirements.md) §7.2 now
+    lists P2-1 to P2-6 as approved. The status line says "Approved 2026-12-01".
+  - Spec headers: all seven specs are now marked version 1.0, approved, with no
+    "pending" or "draft" markers left. The Gmail spec now says MCP is the
+    approved approach, and that the specific Gmail MCP server is picked at setup
+    and must meet the requirements in §3 of that spec.
+  - CLAUDE.md: it now says the specification is approved and implementation
+    hasn't started. The note about the built-in SQLite store is updated to match
+    P2-2.
+  - Memory: updated with where the approved specs live and the key decisions,
+    including that Gmail now goes through MCP instead of the REST API approved
+    in Phase 1.
+
+  Nothing is committed and there is no application code yet. When you send the
+  Phase 3 prompt, I'll implement against these specs.
