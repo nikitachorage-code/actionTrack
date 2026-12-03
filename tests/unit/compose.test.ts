@@ -100,8 +100,8 @@ describe('renderFollowup', () => {
     expect(renderFollowup({ kind: 'unchanged', name: 'Priya Nair', count: 4, draftId: 'r-5829', createdAt: '2026-12-01T09:00:00.000Z' })).toBe(
       'A draft with the same 4 items already exists for Priya Nair (draft r-5829, created 2026-12-01).\nNothing to do. Use --force to create another.\n',
     );
-    expect(renderFollowup({ kind: 'created', name: 'Sam Okafor', to: 's@example.com', count: 1, draftId: '(not reported)', superseded: null })).toBe(
-      'Draft created in Gmail for Sam Okafor <s@example.com>: 1 open item\nDraft ID: (not reported)   It has NOT been sent; review and send it from Gmail Drafts.\n',
+    expect(renderFollowup({ kind: 'created', name: 'Sam Okafor', to: 's@example.com', count: 1, draftId: 'r-77', superseded: null })).toBe(
+      'Draft created in Gmail for Sam Okafor <s@example.com>: 1 open item\nDraft ID: r-77   It has NOT been sent; review and send it from Gmail Drafts.\n',
     );
   });
 

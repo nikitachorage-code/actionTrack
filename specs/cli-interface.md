@@ -291,7 +291,7 @@ The help screens in §3 and §4 are the exact output of the pinned `commander` v
 | `E_DRAFT_UNCONFIRMED` | 1 | a previous draft attempt for X may have succeeded; check Gmail Drafts, then re-run with --force |
 | `E_STORE` | 2 | cannot open or update the store: <detail> |
 | `E_GMAIL_UNAVAILABLE` | 2 | could not start or connect to the Gmail MCP server |
-| `E_GMAIL_TOOL` | 2 | the Gmail MCP server reported an error (e.g. not authorised) |
+| `E_GMAIL_TOOL` | 2 | the Gmail MCP server reported an error (e.g. not authorised), or its reply did not confirm the draft with a draft ID |
 | `E_GMAIL_TIMEOUT` | 2 | no response from the Gmail MCP server within 30 s |
 | `E_INTERNAL` | 2 | unexpected error (E_INTERNAL); hint: set ACTIONTRACK_DEBUG=1 for details |
 

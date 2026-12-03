@@ -117,6 +117,8 @@ export interface GmailConfig {
 export const SEND_LIKE_TOOL = /send|forward|reply|schedule|deliver|dispatch/i;
 /** S-3, S-4: parameter and static-argument names that could make a draft tool send. */
 export const SEND_LIKE_PARAM = /send|schedule|deliver/i;
+/** S-4, R-5: static-argument names that would add recipients, make the draft a reply or attach files. */
+const RECIPIENT_OR_THREAD_ARG = /^(to|cc|bcc|from|reply[-_]?to|thread[-_]?id|in[-_]?reply[-_]?to|attachments?)$/i;
 
 const nonEmpty = z.string().trim().min(1);
 const gmailSchema = z
@@ -186,6 +188,15 @@ export function loadGmailConfig(home: string): GmailConfig {
   const sendKey = Object.keys(c.draftTool.staticArguments).find((k) => SEND_LIKE_PARAM.test(k));
   if (sendKey !== undefined) {
     throw gmailConfigError(path, `sets the static argument "${sendKey}", which could make the tool send`);
+  }
+  // S-4, R-5: one recipient only, a new message, no attachments.
+  const recipientKey = Object.keys(c.draftTool.staticArguments).find((k) => RECIPIENT_OR_THREAD_ARG.test(k));
+  if (recipientKey !== undefined) {
+    throw gmailConfigError(path, `sets the static argument "${recipientKey}", which could add recipients, make the draft a reply or attach files`);
+  }
+  // G-4: without a way to read the draft ID, no draft could ever be confirmed.
+  if (c.draftTool.draftId.structuredPath === undefined && c.draftTool.draftId.textPattern === undefined) {
+    throw gmailConfigError(path, 'does not say how to read the draft ID: set draftTool.draftId.structuredPath, draftTool.draftId.textPattern or both');
   }
   if (c.draftTool.draftId.textPattern !== undefined && !isValidPattern(c.draftTool.draftId.textPattern)) {
     throw gmailConfigError(path, 'has an invalid draftId.textPattern');

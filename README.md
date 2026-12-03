@@ -66,9 +66,11 @@ Choose a server that:
 
 - runs locally over stdio (a command plus arguments);
 - has a draft-creation tool taking a recipient, a subject and a plain-text body, which saves to **Drafts** and does not send;
-- returns the draft's ID, as structured content or in its text;
+- returns the draft's ID, as structured content or in its text (a reply without an ID is never treated as a created draft);
 - handles Google OAuth itself, ideally with the narrow `gmail.compose` scope;
 - reports failures as MCP errors.
+
+Run the server's own sign-in step once before using `followup`; actiontrack never starts a sign-in.
 
 Then create `gmail-mcp.json` in the actiontrack home:
 
@@ -88,24 +90,27 @@ Then create `gmail-mcp.json` in the actiontrack home:
 ```
 
 - `argumentMap` maps actiontrack's `to` / `subject` / `body` onto the tool's parameter names.
+- `draftId` says where the reply carries the draft ID; give `structuredPath`, `textPattern` or both. If the reply matches neither, actiontrack reports `E_GMAIL_TOOL` and treats the draft as unconfirmed.
 - `env` values are passed to the server and never printed, not even in error messages.
+- The server runs with the actiontrack home as its working directory.
 - `npx` works on Windows too. If the server will not start, use the absolute path of its executable.
 
 **Safety checks.** actiontrack refuses, before calling anything:
 
 - a draft tool whose name does not contain `draft`, or contains `send`, `forward`, `reply`, `schedule`, `deliver` or `dispatch`;
 - a draft tool whose parameters include anything like `send`, `schedule` or `deliver`;
-- static arguments with such names.
+- static arguments with such names, or that add recipients, make the draft a reply or attach files (`to`, `cc`, `bcc`, `from`, `replyTo`, `threadId`, `inReplyTo`, `attachments`).
 
-The only requests it ever makes are `initialize`, `tools/list` and one `tools/call` to the draft tool.
+The only requests it ever makes are `initialize`, `tools/list` and one `tools/call` to the draft tool. Every draft has exactly one recipient: the person's `email` from `people.json`.
 
-**Residual risk.** Gmail has no draft-only permission, so a buggy or malicious server could still send when asked to create a draft. Use a server you trust.
+**Residual risk.** Gmail has no draft-only permission, so a buggy or malicious server could still send when asked to create a draft. Many Gmail MCP servers also offer send, delete and filter tools and ask Google for broad access (for example `gmail.modify`). actiontrack never calls those tools, but the server's sign-in could. Use a server you trust.
 
-**Manual smoke test** (do this once with your server and a test recipient):
+**Manual smoke test** (do this once with your server, using your own address as the test recipient):
 
 1. `actiontrack followup "<name>" --dry-run`: check the recipient and text.
 2. `actiontrack followup "<name>"`: it should print a draft ID and "It has NOT been sent".
 3. In Gmail, confirm the message is in **Drafts** and not in **Sent**.
+4. Remove the server's stored Google credentials and run step 2 again with `--force`: it should fail with `E_GMAIL_TOOL` or `E_GMAIL_UNAVAILABLE`, never "Draft created". Then sign the server in again.
 
 If a run ends with "a draft may have been created", check Gmail Drafts first. The next run refuses to create another draft until you add `--force`, so you never get silent duplicates.
 

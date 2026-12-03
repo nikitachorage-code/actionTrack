@@ -27,7 +27,7 @@
 | S-1 | The only MCP request that changes anything is `tools/call` for the configured **draft tool**. The only other request is `tools/list`, which checks the tool exists. No other tool is ever called. |
 | S-2 | The draft tool name must contain `draft` and must **not** match `/send\|forward\|reply\|schedule\|deliver\|dispatch/i`. Otherwise `E_GMAIL_CONFIG` is raised and nothing is called. |
 | S-3 | If the draft tool's input schema (from `tools/list`) declares any property matching `/send\|schedule\|deliver/i`, it is rejected with `E_GMAIL_CONFIG`. A tool that *can* send is not used, even when we would not set that flag. |
-| S-4 | `staticArguments` in the config must not contain keys matching `/send\|schedule\|deliver/i`, or values `true` for such keys. This is checked by config validation. |
+| S-4 | `staticArguments` in the config must not contain keys matching `/send\|schedule\|deliver/i`, or values `true` for such keys. They also must not contain keys that add recipients, make the draft a reply or attach files: names matching `/^(to\|cc\|bcc\|from\|reply[-_]?to\|thread[-_]?id\|in[-_]?reply[-_]?to\|attachments?)$/i` (R-5). This is checked by config validation. |
 | S-5 | `gateway.ts` exposes exactly one operation, `createDraft({to, subject, body})`. There is no generic `callTool` export and no `send`, `reply` or `forward` method anywhere in the codebase. |
 | S-6 | No Gmail REST client, SMTP library or `mailto:` launcher is a dependency. |
 | S-7 | The MCP client declares **no** client capabilities (no sampling, roots or elicitation), so the server cannot ask `actiontrack` to act for it. |
@@ -47,7 +47,7 @@ The server chosen under P2-1 must:
 | G-1 | Run locally and speak MCP over **stdio** (a launch command plus args). |
 | G-2 | Offer a draft-creation tool that accepts a recipient, a subject and a plain-text body. |
 | G-3 | Create the draft in the authenticated user's own Gmail account (Drafts folder) and **not** send it. |
-| G-4 | Return a draft identifier in the tool result, either as `structuredContent` or as text that matches a configurable pattern. |
+| G-4 | Return a draft identifier in the tool result, either as `structuredContent` or as text that matches a configurable pattern. A result without one does not count as a created draft (§8). |
 | G-5 | Handle Google OAuth itself, ideally with the narrowest scope that can create drafts (`gmail.compose`). Note that Gmail has no draft-only scope. |
 | G-6 | Report failures through MCP (`isError: true` or a JSON-RPC error), not as a successful result. |
 
@@ -70,11 +70,11 @@ The server chosen under P2-1 must:
 
 | Field | Rule |
 |---|---|
-| `command`, `args`, `env` | Launch the server (stdio). `env` values are passed through and never printed. |
+| `command`, `args`, `env` | Launch the server (stdio). Its working directory is `$ACTIONTRACK_HOME`, so files in the folder where `actiontrack` was run cannot affect it. `env` values are passed through and never printed. |
 | `draftTool.name` | Required; validated by S-2. |
 | `draftTool.argumentMap` | Maps our `to` / `subject` / `body` onto the tool's parameter names. All three are required. If the tool's parameter for `to` is an array type, a one-element array is passed. |
 | `draftTool.staticArguments` | Optional fixed extra arguments; validated by S-4. |
-| `draftTool.draftId` | How to read the draft ID. If neither path nor pattern matches, the draft counts as created and the ID is recorded as `(not reported)`. |
+| `draftTool.draftId` | How to read the draft ID: `structuredPath`, `textPattern` or both; at least one is required. If neither matches the tool result, the draft is **not** confirmed: `E_GMAIL_TOOL`, indeterminate (§8). This covers servers that report errors as plain text without `isError`. |
 | `timeouts` | Defaults: 15 s to connect and list tools, 30 s for the draft call. |
 
 A missing or invalid file raises `E_GMAIL_CONFIG` (exit 1) with a pointer to these setup notes. `--dry-run` does not need the file.
@@ -177,6 +177,7 @@ Guarantees:
 | `initialize` / `tools/list` fails or exceeds `connectMs` | connect | `E_GMAIL_UNAVAILABLE` | 2 | pending deleted (definite) |
 | Draft tool not offered, or its schema fails S-3 | after `tools/list` | `E_GMAIL_CONFIG` | 1 | pending deleted (definite) |
 | Tool result `isError: true` (e.g. not authorised, invalid address) or a JSON-RPC error | call | `E_GMAIL_TOOL` (server message shown, secrets redacted) | 2 | pending deleted (definite) |
+| Tool result without `isError` but with no draft ID matching `draftId` (e.g. `"Error: invalid_grant"` as plain text) | call | `E_GMAIL_TOOL`: `the Gmail MCP server did not confirm the draft (E_GMAIL_TOOL): <server text>` (secrets redacted) | 2 | **pending kept** (indeterminate) |
 | No response within `callMs`, or the transport closed after the call was sent | call | `E_GMAIL_TIMEOUT` / `E_GMAIL_UNAVAILABLE` | 2 | **pending kept** (indeterminate) |
 | Store write fails after a successful call | confirm | `E_STORE` | 2 | pending kept; the message includes the draft ID so the user can check |
 
@@ -188,6 +189,6 @@ The MCP server's stderr is captured; it is shown only with `ACTIONTRACK_DEBUG=1`
 |---|---|
 | Unit | `compose` snapshot tests (Priya Nair example above); snapshot hash stability across days; due-line variants |
 | Flow | `FakeDraftGateway` with modes `ok`, `definite-error`, `timeout`; checks the ledger states and messages for E38–E44 |
-| Gateway | `McpDraftGateway` against an in-repo **stub MCP server** (test helper) that offers `draft_email`, plus variants offering `send_email` or a schema with `send: boolean`; checks S-1 … S-3 and that only `tools/list` + one `tools/call` occur |
+| Gateway | `McpDraftGateway` against an in-repo **stub MCP server** (test helper) that offers `draft_email`, plus variants offering `send_email`, a schema with `send: boolean`, a Gmail-server-like schema (array `to`, `cc`, `bcc`, `threadId`, `attachments`), and replies with no draft ID or a plain-text error; checks S-1 … S-4, G-4 and that only `tools/list` + one `tools/call` occur |
 | Static | Test scans `src/` and fails on `send_email`, `drafts.send`, `messages.send`, `nodemailer`, `smtp`, `mailto:`, or any `callTool(` outside `gateway.ts` |
-| Manual smoke | With the real server and a test recipient: run `followup --dry-run`, then `followup`; confirm the message appears in Gmail **Drafts** and nothing appears in **Sent** |
+| Manual smoke | With the real server and a test recipient (the user's own address): run `followup --dry-run`, then `followup`; confirm the message appears in Gmail **Drafts** and nothing appears in **Sent**. Then remove the server's stored Google credentials and re-run: expect `E_GMAIL_TOOL` and a kept pending row, not "Draft created" |

@@ -89,6 +89,38 @@ describe('loadGmailConfig', () => {
     },
   );
 
+  it.each([
+    { to: ['x@example.com'] },
+    { cc: ['x@example.com'] },
+    { BCC: ['x@example.com'] },
+    { from: 'x@example.com' },
+    { replyTo: 'x@example.com' },
+    { reply_to: 'x@example.com' },
+    { threadId: 't-1' },
+    { thread_id: 't-1' },
+    { inReplyTo: '<m@example.com>' },
+    { 'in-reply-to': '<m@example.com>' },
+    { attachments: ['/etc/passwd'] },
+    { attachment: 'C:\\secret.txt' },
+  ])('S-4: static arguments %j are refused (AC-SAFE-11)', (staticArguments) => {
+    expect(configError(homeWith({ ...valid, draftTool: { ...valid.draftTool, staticArguments } })).message).toContain(
+      'which could add recipients, make the draft a reply or attach files',
+    );
+  });
+
+  it.each([{ mimeType: 'text/plain' }, { format: 'plain', isHtml: false }, { toneOf: 'x', ccNote: 'y' }])('S-4: static arguments %j are accepted', (staticArguments) => {
+    expect(loadGmailConfig(homeWith({ ...valid, draftTool: { ...valid.draftTool, staticArguments } })).draftTool.staticArguments).toEqual(staticArguments);
+  });
+
+  it.each([
+    ['empty draftId', { name: 'draft_email', argumentMap: valid.draftTool.argumentMap, draftId: {} }],
+    ['no draftId', { name: 'draft_email', argumentMap: valid.draftTool.argumentMap }],
+  ])('AC-SAFE-10: %s → E_GMAIL_CONFIG (a draft could never be confirmed)', (_label, draftTool) => {
+    expect(configError(homeWith({ ...valid, draftTool })).message).toBe(
+      'gmail-mcp.json does not say how to read the draft ID: set draftTool.draftId.structuredPath, draftTool.draftId.textPattern or both (E_GMAIL_CONFIG)',
+    );
+  });
+
   it('error messages never contain env values (NFR-09)', () => {
     const err = configError(homeWith({ ...valid, draftTool: { ...valid.draftTool, name: 'send_email' } }));
     expect(`${err.message}${err.hint ?? ''}`).not.toContain('secret-value-1234');

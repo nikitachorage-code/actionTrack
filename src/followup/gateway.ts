@@ -3,6 +3,7 @@
 // `initialize`, `tools/list` and exactly one `tools/call` to the configured,
 // validated draft tool, and declares no client capabilities (S-1, S-7).
 // There is no send, reply or forward anywhere.
+import { dirname } from 'node:path';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { StdioClientTransport, getDefaultEnvironment } from '@modelcontextprotocol/sdk/client/stdio.js';
 import { CallToolResultSchema, ErrorCode, McpError, type Tool } from '@modelcontextprotocol/sdk/types.js';
@@ -18,7 +19,7 @@ export interface DraftRequest {
 }
 
 export interface DraftResult {
-  /** The Gmail draft ID, or `(not reported)` when the server returned none (gmail-integration §4). */
+  /** The Gmail draft ID read from the tool result (gmail-integration §4, G-4). */
   readonly draftId: string;
 }
 
@@ -66,6 +67,7 @@ export class McpDraftGateway implements DraftGateway {
       command: config.command,
       args: [...config.args],
       env: { ...getDefaultEnvironment(), ...config.env },
+      cwd: dirname(config.path), // §4: the actiontrack home, never the user's current folder
       stderr: 'pipe',
     });
     const serverErr: string[] = [];
@@ -124,7 +126,19 @@ export class McpDraftGateway implements DraftGateway {
         const text = textOf(result.content) || 'no details given';
         throw fail('E_GMAIL_TOOL', `the Gmail MCP server reported an error (E_GMAIL_TOOL): ${text}`, 'definite', 'no draft was created');
       }
-      return { draftId: this.#draftId(result.structuredContent, textOf(result.content)) };
+      // G-4, §8: only a draft ID confirms the draft. Some servers report errors as
+      // plain text without isError, so a reply without one may or may not mean a draft exists.
+      const text = textOf(result.content);
+      const draftId = this.#draftId(result.structuredContent, text);
+      if (draftId === null) {
+        throw fail(
+          'E_GMAIL_TOOL',
+          `the Gmail MCP server did not confirm the draft (E_GMAIL_TOOL): ${text || 'its reply has no draft ID'}`,
+          'indeterminate',
+          undefined,
+        );
+      }
+      return { draftId };
     } finally {
       await client.close().catch(() => undefined); // always terminate the server process
       if (this.#options.debug && serverErr.length > 0) {
@@ -171,8 +185,8 @@ export class McpDraftGateway implements DraftGateway {
     return fail('E_GMAIL_TOOL', `unexpected reply from the Gmail MCP server (E_GMAIL_TOOL): ${describe(err)}`, 'indeterminate', undefined, err);
   }
 
-  /** gmail-integration §4 `draftId`: a structured path, else a text pattern, else `(not reported)`. */
-  #draftId(structured: unknown, text: string): string {
+  /** gmail-integration §4 `draftId`: a structured path, else a text pattern, else null (not confirmed). */
+  #draftId(structured: unknown, text: string): string | null {
     const { structuredPath, textPattern } = this.#config.draftTool.draftId;
     if (structuredPath !== undefined) {
       let value: unknown = structured;
@@ -183,7 +197,7 @@ export class McpDraftGateway implements DraftGateway {
       const m = new RegExp(textPattern).exec(text);
       if (m) return m[1] ?? m[0];
     }
-    return '(not reported)';
+    return null;
   }
 }
 

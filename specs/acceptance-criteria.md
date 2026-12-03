@@ -237,6 +237,9 @@ The implementation phase will turn the full list of 96 items into `tests/expecte
 | AC-SAFE-07 | S | import `followup/gateway.ts` | Runtime exports are only `McpDraftGateway` (whose public method is only `createDraft`) and types | S-5 |
 | AC-SAFE-08 | S | every successful `followup` output | Contains `NOT been sent` | S-8 |
 | AC-SAFE-09 | S | `package.json` dependencies | No Gmail REST/SMTP/mail-sending packages | S-6 |
+| AC-SAFE-10 | S | the stub returns a result without `isError` and without a draft ID (`"Draft saved."`, or `"Error: invalid_grant …"` as plain text) | `E_GMAIL_TOOL` with the server text (env secrets redacted); exit 2; the pending row is **kept**; no `created` row; output does not say "Draft created"; hint says to check Gmail Drafts. A `gmail-mcp.json` with neither `draftId.structuredPath` nor `draftId.textPattern` → `E_GMAIL_CONFIG` | G-4, §4, §8 |
+| AC-SAFE-11 | S | `staticArguments` containing any of `to`, `cc`, `bcc`, `from`, `replyTo`, `threadId`, `inReplyTo`, `attachments` | `E_GMAIL_CONFIG` at config validation; the stub receives 0 requests; exit 1 | S-4, R-5 |
+| AC-SAFE-12 | S | successful run against the stub with a Gmail-server-like `draft_email` schema (array `to`, `cc`, `bcc`, `threadId`, `inReplyTo`, `attachments`, `mimeType`), started from another working directory | Accepted by S-3; the call's arguments are exactly `to` (one-element array), `subject`, `body` and the static `mimeType`; the draft ID is read by `textPattern`; the server's working directory is `$ACTIONTRACK_HOME` | §3, §4, R-5 |
 
 ## 7. Non-functional
 

@@ -1,6 +1,6 @@
 // McpDraftGateway against the in-repo stub MCP server (gmail-integration §7–§9;
-// AC-SAFE-02 … 07, AC-FUP-19, AC-NFR-06). The real Gmail is never used.
-import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+// AC-SAFE-02 … 07, AC-SAFE-10 … 12, AC-FUP-19, AC-NFR-06). The real Gmail is never used.
+import { existsSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { loadGmailConfig } from '../../src/config.js';
@@ -22,6 +22,8 @@ interface StubOptions {
   command?: string;
   timeouts?: { connectMs?: number; callMs?: number };
   echo?: string;
+  /** File the stub writes its working directory to. */
+  cwdFile?: string;
 }
 
 /** Writes gmail-mcp.json into `home` pointing at the stub; returns the stub's message log path. */
@@ -32,7 +34,12 @@ function configureStub(home: string, o: StubOptions = {}): string {
     JSON.stringify({
       command: o.command ?? process.execPath,
       args: [STUB],
-      env: { STUB_MODE: o.mode ?? 'ok', STUB_LOG: log, ...(o.echo === undefined ? {} : { STUB_ECHO: o.echo }) },
+      env: {
+        STUB_MODE: o.mode ?? 'ok',
+        STUB_LOG: log,
+        ...(o.echo === undefined ? {} : { STUB_ECHO: o.echo }),
+        ...(o.cwdFile === undefined ? {} : { STUB_CWD: o.cwdFile }),
+      },
       draftTool: {
         name: 'draft_email',
         argumentMap: { to: 'to', subject: 'subject', body: 'body' },
@@ -88,10 +95,37 @@ describe('McpDraftGateway with the stub server', () => {
     expect(stubLog(log).find((m) => m.method === 'tools/call')?.params?.['arguments']).toEqual({ mimeType: 'text/plain', ...REQUEST, to: [REQUEST.to] });
   });
 
-  it('records "(not reported)" when the server returns no draft ID', async () => {
+  it('AC-SAFE-10: a reply without a draft ID is not a confirmed draft → E_GMAIL_TOOL, indeterminate', async () => {
     const home = makeTempDir();
     configureStub(home, { mode: 'no-id' });
-    expect(await gateway(home).createDraft(REQUEST)).toEqual({ draftId: '(not reported)' });
+    const err = await expectGmailError(gateway(home).createDraft(REQUEST), 'E_GMAIL_TOOL', 'indeterminate');
+    expect(err.message).toBe('the Gmail MCP server did not confirm the draft (E_GMAIL_TOOL): Draft saved.');
+    expect(err.exit).toBe(2);
+  });
+
+  it('AC-SAFE-10: a plain-text error without isError → E_GMAIL_TOOL, indeterminate, secrets redacted', async () => {
+    const home = makeTempDir();
+    configureStub(home, { mode: 'error-text', echo: 'sekret-token-123' });
+    const err = await expectGmailError(gateway(home).createDraft(REQUEST), 'E_GMAIL_TOOL', 'indeterminate');
+    expect(err.message).toBe('the Gmail MCP server did not confirm the draft (E_GMAIL_TOOL): Error: invalid_grant (token [redacted])');
+  });
+
+  it('AC-SAFE-12: a Gmail-server-like schema is accepted; only to/subject/body/mimeType are sent; ID read from text; cwd is the home', async () => {
+    const home = makeTempDir();
+    const cwdFile = join(home, 'stub-cwd.txt');
+    const log = configureStub(home, {
+      mode: 'gmail-like',
+      cwdFile,
+      draftTool: {
+        staticArguments: { mimeType: 'text/plain' },
+        draftId: { textPattern: 'Email draft created successfully with ID: (\\S+)' },
+      },
+    });
+    expect(process.cwd()).not.toBe(home);
+    expect(await gateway(home).createDraft(REQUEST)).toEqual({ draftId: 'r-gm-1' });
+    const calls = stubLog(log).filter((m) => m.method === 'tools/call');
+    expect(calls.map((m) => m.params)).toEqual([{ name: 'draft_email', arguments: { mimeType: 'text/plain', ...REQUEST, to: [REQUEST.to] } }]);
+    expect(realpathSync.native(readFileSync(cwdFile, 'utf8'))).toBe(realpathSync.native(home));
   });
 
   it('AC-SAFE-04: a draft tool whose schema has a `send` parameter is refused after tools/list; no tools/call', async () => {
@@ -232,6 +266,32 @@ describe('followup through the real gateway factory and the stub (end to end)', 
     expect(r.code).toBe(1);
     expect(r.stderr).toContain('sets the static argument "send"');
     expect(stubLog(log)).toEqual([]);
+  });
+
+  it.each(['to', 'cc', 'bcc', 'from', 'replyTo', 'threadId', 'inReplyTo', 'attachments'])(
+    'AC-SAFE-11: a static argument %j is rejected at config validation; the stub receives nothing',
+    async (key) => {
+      const home = await ingested();
+      const log = configureStub(home, { draftTool: { staticArguments: { [key]: ['someone@example.com'] } } });
+      const r = await runIn(home, ['followup', 'Priya Nair'], undefined, factoryFor());
+      expect(r.code).toBe(1);
+      expect(r.stderr).toContain(`sets the static argument "${key}", which could add recipients`);
+      expect(stubLog(log)).toEqual([]);
+      expect(ledger(home)).toEqual([]);
+    },
+  );
+
+  it('AC-SAFE-10 end to end: a plain-text error is not reported as a draft; the pending row is kept', async () => {
+    const home = await ingested();
+    configureStub(home, { mode: 'error-text' });
+    const r = await runIn(home, ['followup', 'Priya Nair'], undefined, factoryFor());
+    expect(r.code).toBe(2);
+    expect(r.stdout).not.toContain('Draft created');
+    expect(r.stderr).toBe(
+      'actiontrack: the Gmail MCP server did not confirm the draft (E_GMAIL_TOOL): Error: invalid_grant (token none)\n' +
+        '  hint: a draft may have been created; check Gmail Drafts, then re-run (use --force if none exists)\n',
+    );
+    expect(ledger(home)).toEqual([{ state: 'pending', gmail_draft_id: null }]);
   });
 
   it('a timeout keeps the pending row and tells the user to check Gmail (E42)', async () => {
